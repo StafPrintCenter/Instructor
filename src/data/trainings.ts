@@ -91,13 +91,15 @@ export interface APIInstructorTrainingOverview {
   progressTrackingAvailable: boolean;
 }
 
-export type InstructorTrainingStudentSort = "default" | "alpha" | "progress" | "date";
+export type InstructorTrainingStudentSort =
+  "default" | "alpha" | "progress" | "date" | "attendance" | "lastActivity";
 export type InstructorTrainingSortDirection = "asc" | "desc";
 
 export interface InstructorTrainingStudentsQuery {
   query: string;
   sortBy: InstructorTrainingStudentSort;
   sortDir: InstructorTrainingSortDirection;
+  paymentStatus?: PaymentStatus | "all";
   page: number;
   perPage: number;
 }
@@ -127,23 +129,26 @@ export function getTrainingLevelBadgeClass(level: TrainingLevel): string {
 /**
  * Configuration des badges pour les statuts de formation
  */
-export const TRAINING_STATUS_BADGES: Record<TrainingStatus, { label: string; className: string }> = {
-  draft: {
-    label: "Brouillon",
-    className: "bg-slate-500/10 text-slate-700 dark:text-slate-400 border-slate-500/20",
-  },
-  published: {
-    label: "Publiée",
-    className: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
-  },
-  archived: {
-    label: "Archivée",
-    className: "bg-zinc-500/10 text-zinc-600 dark:text-zinc-400 border-zinc-500/20",
-  },
-};
+export const TRAINING_STATUS_BADGES: Record<TrainingStatus, { label: string; className: string }> =
+  {
+    draft: {
+      label: "Brouillon",
+      className: "bg-slate-500/10 text-slate-700 dark:text-slate-400 border-slate-500/20",
+    },
+    published: {
+      label: "Publiée",
+      className: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
+    },
+    archived: {
+      label: "Archivée",
+      className: "bg-zinc-500/10 text-zinc-600 dark:text-zinc-400 border-zinc-500/20",
+    },
+  };
 
 export function getTrainingStatusBadgeClass(status: TrainingStatus): string {
-  return TRAINING_STATUS_BADGES[status]?.className ?? "bg-muted text-muted-foreground border-border";
+  return (
+    TRAINING_STATUS_BADGES[status]?.className ?? "bg-muted text-muted-foreground border-border"
+  );
 }
 
 export function getTrainingStatusLabel(status: TrainingStatus): string {
@@ -168,9 +173,14 @@ export const PAYMENT_STATUS_BADGES: Record<PaymentStatus, { label: string; class
   },
 };
 
-export function getPaymentStatusBadgeClass(status: PaymentStatus | string | null | undefined): string {
+export function getPaymentStatusBadgeClass(
+  status: PaymentStatus | string | null | undefined,
+): string {
   if (!status) return "bg-muted text-muted-foreground border-border";
-  return PAYMENT_STATUS_BADGES[status as PaymentStatus]?.className ?? "bg-muted text-muted-foreground border-border";
+  return (
+    PAYMENT_STATUS_BADGES[status as PaymentStatus]?.className ??
+    "bg-muted text-muted-foreground border-border"
+  );
 }
 
 export function getPaymentStatusLabel(status: PaymentStatus | string | null | undefined): string {

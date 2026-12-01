@@ -7,6 +7,7 @@ import type {
   APIInstructorSubmissionFeedback,
   SubmissionStatus,
 } from "@/data/submissions";
+import type { InstructorPaginationMeta } from "@/data/pagination";
 
 /** GET /instructor/trainings/{trainingId}/students/{studentId} - clé "data" */
 export interface APIInstructorTrainingStudentDetail {
@@ -70,10 +71,14 @@ export interface APIInstructorStudentAttendanceEntry {
 export interface APIInstructorStudentOverview {
   data: APIInstructorTrainingStudentDetail;
   lessonProgress: APIInstructorStudentLessonProgress[];
+  lessonProgressMeta: InstructorPaginationMeta;
   quizAttempts: APIInstructorStudentQuizAttempt[];
+  quizAttemptsMeta: InstructorPaginationMeta;
   submissions: APIInstructorStudentSubmission[];
+  submissionsMeta: InstructorPaginationMeta;
   attendance: {
     data: APIInstructorStudentAttendanceEntry[];
+    meta: InstructorPaginationMeta;
     ratio: number | null;
   };
 }
@@ -81,7 +86,7 @@ export interface APIInstructorStudentOverview {
 /** Normalise une soumission du suivi apprenant vers le type de la liste (réutilise carte et dialog de notation). */
 export function toInstructorSubmission(
   student: Pick<APIInstructorTrainingStudentDetail, "studentId" | "firstName" | "lastName">,
-  s: APIInstructorStudentSubmission
+  s: APIInstructorStudentSubmission,
 ): APIInstructorSubmission {
   return {
     id: s.submissionId,
@@ -137,12 +142,7 @@ export function getQuizAttemptBadgeClass(status: string): string {
 }
 
 export type EnrollmentStatus =
-  | "confirmed"
-  | "in_progress"
-  | "completed"
-  | "waiting_list"
-  | "cancelled"
-  | "expired";
+  "confirmed" | "in_progress" | "completed" | "waiting_list" | "cancelled" | "expired";
 
 const enrollmentStatusLabels: Record<EnrollmentStatus, string> = {
   confirmed: "Confirmée",

@@ -1,21 +1,58 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { PaginationBar } from "@/components/site";
 import { QuizAttemptFeedbackDialog } from "@/components/pages/trainings/detail/student";
+import type { InstructorPaginationMeta } from "@/data/pagination";
 import type { APIInstructorStudentQuizAttempt } from "@/data/training-students";
+import { FollowUpFilters } from "./FollowUpFilters";
 import { FollowUpCard } from "./FollowUpCard";
 import { QuizAttemptRow } from "./QuizAttemptRow";
 
 interface QuizAttemptsSectionProps {
   attempts: APIInstructorStudentQuizAttempt[];
   studentName: string;
+  meta: InstructorPaginationMeta;
+  filters: { query: string; status: string; page: number };
+  onFiltersChange: (
+    filters: Partial<
+      Record<"quizAttemptsQuery" | "quizAttemptsStatus" | "quizAttemptsPage", string | number>
+    >,
+  ) => void;
 }
 
-export function QuizAttemptsSection({ attempts, studentName }: QuizAttemptsSectionProps) {
+export function QuizAttemptsSection({
+  attempts,
+  studentName,
+  meta,
+  filters,
+  onFiltersChange,
+}: QuizAttemptsSectionProps) {
   const [feedbackAttemptId, setFeedbackAttemptId] = useState<string | null>(null);
+  const [queryInput, setQueryInput] = useState(filters.query);
+  useEffect(() => setQueryInput(filters.query), [filters.query]);
 
   return (
-    <FollowUpCard title={`Tentatives de quiz (${attempts.length})`}>
-      {attempts.length === 0 ? (
+    <FollowUpCard title={`Tentatives de quiz (${meta.total})`}>
+      <FollowUpFilters
+        query={queryInput}
+        status={filters.status}
+        placeholder="Titre de la leçon du quiz"
+        statusLabel="Filtrer les tentatives par statut"
+        statusOptions={[
+          { value: "in_progress", label: "En cours" },
+          { value: "submitted", label: "Soumise" },
+          { value: "expired", label: "Expirée" },
+          { value: "graded", label: "Corrigée" },
+        ]}
+        onQueryChange={setQueryInput}
+        onSearch={() =>
+          onFiltersChange({ quizAttemptsQuery: queryInput.trim(), quizAttemptsPage: 1 })
+        }
+        onStatusChange={(status) =>
+          onFiltersChange({ quizAttemptsStatus: status, quizAttemptsPage: 1 })
+        }
+      />
+      {meta.total === 0 ? (
         <p className="text-sm text-muted-foreground">Aucune tentative enregistrée.</p>
       ) : (
         <div className="overflow-x-auto">
@@ -32,12 +69,22 @@ export function QuizAttemptsSection({ attempts, studentName }: QuizAttemptsSecti
             </TableHeader>
             <TableBody>
               {attempts.map((a) => (
-                <QuizAttemptRow key={a.attemptId} attempt={a} onGiveFeedback={() => setFeedbackAttemptId(a.attemptId)} />
+                <QuizAttemptRow
+                  key={a.attemptId}
+                  attempt={a}
+                  onGiveFeedback={() => setFeedbackAttemptId(a.attemptId)}
+                />
               ))}
             </TableBody>
           </Table>
         </div>
       )}
+      <PaginationBar
+        page={meta.currentPage}
+        lastPage={meta.lastPage}
+        total={meta.total}
+        onPageChange={(page) => onFiltersChange({ quizAttemptsPage: page })}
+      />
 
       <QuizAttemptFeedbackDialog
         attemptId={feedbackAttemptId}

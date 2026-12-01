@@ -23,13 +23,14 @@ const defaultStudentsQuery: InstructorTrainingStudentsQuery = {
   query: "",
   sortBy: "default",
   sortDir: "desc",
+  paymentStatus: "all",
   page: 1,
   perPage: 12,
 };
 
 async function fetchInstructorTrainingOverview(
   id: string,
-  studentsQuery: InstructorTrainingStudentsQuery
+  studentsQuery: InstructorTrainingStudentsQuery,
 ): Promise<APIInstructorTrainingOverview | null> {
   const params = new URLSearchParams({
     sortBy: studentsQuery.sortBy,
@@ -38,16 +39,20 @@ async function fetchInstructorTrainingOverview(
     perPage: String(studentsQuery.perPage),
   });
   if (studentsQuery.query) params.set("query", studentsQuery.query);
+  if (studentsQuery.paymentStatus && studentsQuery.paymentStatus !== "all") {
+    params.set("paymentStatus", studentsQuery.paymentStatus);
+  }
 
   const response = await instructorFetch(`/api/instructor/${basePath}/${id}?${params.toString()}`);
   if (response.status === 404) return null;
-  if (!response.ok) throw await parseApiError(response, "Erreur lors de la récupération de la formation");
+  if (!response.ok)
+    throw await parseApiError(response, "Erreur lors de la récupération de la formation");
   return response.json();
 }
 
 export function useInstructorTrainingOverview(
   id: string | undefined,
-  studentsQuery: InstructorTrainingStudentsQuery = defaultStudentsQuery
+  studentsQuery: InstructorTrainingStudentsQuery = defaultStudentsQuery,
 ) {
   const query = useQuery({
     queryKey: [resourceKey, "overview", id, studentsQuery],

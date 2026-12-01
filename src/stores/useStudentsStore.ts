@@ -2,13 +2,19 @@ import { useQuery } from "@tanstack/react-query";
 import { instructorFetch } from "@/lib/api/resolve-url";
 import { parseApiError } from "@/lib/api/error";
 import type { InstructorPaginationMeta } from "@/data/pagination";
-import type { APIInstructorStudentGlobalOverview, APIInstructorStudentListItem } from "@/data/students";
+import type {
+  APIInstructorStudentGlobalOverview,
+  APIInstructorStudentListItem,
+} from "@/data/students";
 import { createResourceStore } from "./createResourceStore";
 
 const resourceKey = "students";
 const basePath = "trainings/students";
 
-const store = createResourceStore<APIInstructorStudentListItem & { id: string }>({ resourceKey, basePath });
+const store = createResourceStore<APIInstructorStudentListItem & { id: string }>({
+  resourceKey,
+  basePath,
+});
 
 export const fetchInstructorStudents = store.fetchList;
 
@@ -23,10 +29,13 @@ export function useInstructorStudentsList(params: ListParams = {}) {
 
 /* ---- Vue globale d'un apprenant : forme { data, trainings } ≠ { data: T } ---- */
 
-async function fetchStudentGlobal(studentId: string): Promise<APIInstructorStudentGlobalOverview | null> {
+async function fetchStudentGlobal(
+  studentId: string,
+): Promise<APIInstructorStudentGlobalOverview | null> {
   const response = await instructorFetch(`/api/instructor/${basePath}/${studentId}`);
   if (response.status === 404) return null;
-  if (!response.ok) throw await parseApiError(response, "Erreur lors de la récupération de l'apprenant");
+  if (!response.ok)
+    throw await parseApiError(response, "Erreur lors de la récupération de l'apprenant");
   return response.json();
 }
 

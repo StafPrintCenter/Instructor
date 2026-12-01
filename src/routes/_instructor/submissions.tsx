@@ -5,30 +5,93 @@ import { EmptyState } from "@/components/shared";
 import { PageHeader } from "@/components/site";
 import { Button } from "@/components/ui/button";
 import { FilePreviewModal } from "@/components/site/FilePreviewModal";
-import { PaginationBar } from "@/components/site";
+import { ListSearchBar, PaginationBar } from "@/components/site";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { SubmissionCard, SubmissionGradeDialog } from "@/components/pages/submissions";
-import { SUBMISSION_STATUSES, instructorSubmissionStatusLabels, type APIInstructorSubmission, type SubmissionStatus } from "@/data/submissions";
+import {
+  SUBMISSION_STATUSES,
+  instructorSubmissionStatusLabels,
+  type APIInstructorSubmission,
+  type SubmissionStatus,
+} from "@/data/submissions";
 import type { InstructorPaginationMeta } from "@/data/pagination";
 import { useInstructorSubmissionsList } from "@/stores/useSubmissionsStore";
+import { useInstructorStudentsList } from "@/stores/useStudentsStore";
 import { SITE } from "@/data/site";
 
 export const Route = createFileRoute("/_instructor/submissions")({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): Partial<{
+    status: SubmissionStatus;
+    studentId: string;
+    query: string;
+    from: string;
+    to: string;
+    sortDir: "asc" | "desc";
+    page: number;
+  }> => ({
+    status: ["submitted", "under_review", "validated", "rejected"].includes(String(search.status))
+      ? (search.status as SubmissionStatus)
+      : undefined,
+    studentId: typeof search.studentId === "string" ? search.studentId : undefined,
+    query: typeof search.query === "string" ? search.query : undefined,
+    from: typeof search.from === "string" ? search.from : undefined,
+    to: typeof search.to === "string" ? search.to : undefined,
+    sortDir:
+      search.sortDir === "asc" || search.sortDir === "desc"
+        ? (search.sortDir as "asc" | "desc")
+        : undefined,
+    page:
+      Number.isInteger(Number(search.page)) && Number(search.page) > 0
+        ? Number(search.page)
+        : undefined,
+  }),
   head: () => ({
     meta: [
       { title: `${SITE.tool} - Travaux rendus | ${SITE.name}` },
-      { name: "description", content: "Consultez les travaux remis par vos apprenants, évaluez-les et envoyez vos retours." },
+      {
+        name: "description",
+        content:
+          "Consultez les travaux remis par vos apprenants, évaluez-les et envoyez vos retours.",
+      },
     ],
   }),
   component: SubmissionsPage,
 });
 
 function SubmissionsPage() {
-  const [status, setStatus] = useState<SubmissionStatus | "all">("all");
-  const [page, setPage] = useState(1);
-
+  const search = Route.useSearch();
+  const searchParams = {
+    status: search.status ?? "all",
+    studentId: search.studentId ?? "all",
+    query: search.query ?? "",
+    from: search.from ?? "",
+    to: search.to ?? "",
+    sortDir: search.sortDir ?? "desc",
+    page: search.page ?? 1,
+  };
+  const navigate = Route.useNavigate();
+  const [queryInput, setQueryInput] = useState(searchParams.query);
+  useEffect(() => setQueryInput(searchParams.query), [searchParams.query]);
+  const { students } = useInstructorStudentsList({ page: 1, perPage: 100 });
   const { items, meta, isLoading, isError, refetch } = useInstructorSubmissionsList({
-    status: status === "all" ? undefined : status,
-    page,
+    status: searchParams.status === "all" ? undefined : searchParams.status,
+    studentId: searchParams.studentId === "all" ? undefined : searchParams.studentId,
+    query: searchParams.query || undefined,
+    from: searchParams.from || undefined,
+    to: searchParams.to || undefined,
+    sortBy: "date",
+    sortDir: searchParams.sortDir,
+    page: searchParams.page,
   });
   const pagination = meta as InstructorPaginationMeta | null;
 
@@ -37,15 +100,29 @@ function SubmissionsPage() {
 
   // Si la dernière page se vide (ex. après une notation avec filtre actif), on recule d'une page
   useEffect(() => {
-    if (pagination && pagination.lastPage >= 1 && page > pagination.lastPage) setPage(pagination.lastPage);
-  }, [pagination, page]);
+    if (pagination && pagination.lastPage >= 1 && searchParams.page > pagination.lastPage) {
+      void navigate({ search: (previous) => ({ ...previous, page: pagination.lastPage }) });
+    }
+  }, [pagination, searchParams.page, navigate]);
 
-  const filters: (SubmissionStatus | "all")[] = ["all", ...SUBMISSION_STATUSES];
+  const statusOptions: (SubmissionStatus | "all")[] = ["all", ...SUBMISSION_STATUSES];
 
-  const changeStatus = (next: SubmissionStatus | "all") => {
-    setStatus(next);
-    setPage(1);
+  const updateFilters = (
+    next: Partial<{
+      status: SubmissionStatus;
+      studentId: string;
+      query: string;
+      from: string;
+      to: string;
+      sortDir: "asc" | "desc";
+      page: number;
+    }>,
+  ) => {
+    void navigate({ search: (previous) => ({ ...previous, ...next }) });
   };
+
+  const changeStatus = (status: SubmissionStatus | "all") =>
+    updateFilters({ status: status === "all" ? undefined : status, page: 1 });
 
   return (
     <div className="space-y-8">
@@ -55,9 +132,73 @@ function SubmissionsPage() {
         description="Consultez les travaux déposés par vos apprenants, puis notez-les ou validez-les."
       />
 
+      <div className="flex flex-col gap-3 lg:flex-row">
+        <ListSearchBar
+          value={queryInput}
+          placeholder="Nom, e-mail ou titre de leçon"
+          onChange={setQueryInput}
+          onSearch={() => updateFilters({ query: queryInput.trim(), page: 1 })}
+          className="lg:flex-1"
+        />
+        <Select
+          value={searchParams.studentId}
+          onValueChange={(studentId) => updateFilters({ studentId, page: 1 })}
+        >
+          <SelectTrigger className="lg:w-64">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Tous les apprenants</SelectItem>
+            {students.map((student) => (
+              <SelectItem key={student.studentId} value={student.studentId}>
+                {student.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select
+          value={searchParams.sortDir}
+          onValueChange={(sortDir: "asc" | "desc") => updateFilters({ sortDir, page: 1 })}
+        >
+          <SelectTrigger className="lg:w-44">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="desc">Plus récents</SelectItem>
+            <SelectItem value="asc">Plus anciens</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="space-y-1">
+          <Label htmlFor="submissions-from">À partir du</Label>
+          <Input
+            id="submissions-from"
+            type="date"
+            value={searchParams.from}
+            onChange={(event) => updateFilters({ from: event.target.value, page: 1 })}
+          />
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="submissions-to">Jusqu'au</Label>
+          <Input
+            id="submissions-to"
+            type="date"
+            value={searchParams.to}
+            onChange={(event) => updateFilters({ to: event.target.value, page: 1 })}
+          />
+        </div>
+      </div>
+
       <div className="flex flex-wrap gap-2">
-        {filters.map((f) => (
-          <Button key={f} size="sm" variant={status === f ? "accent" : "outline"} onClick={() => changeStatus(f)}>
+        {statusOptions.map((f) => (
+          <Button
+            key={f}
+            size="sm"
+            variant={searchParams.status === f ? "accent" : "outline"}
+            onClick={() => changeStatus(f)}
+          >
             {f === "all" ? "Tous" : instructorSubmissionStatusLabels[f]}
           </Button>
         ))}
@@ -82,9 +223,9 @@ function SubmissionsPage() {
           icon={<Inbox className="size-6" />}
           title="Aucun travail"
           description={
-            status === "all"
+            searchParams.status === "all"
               ? "Aucun travail n'a encore été déposé dans vos formations."
-              : "Aucun travail ne correspond à ce statut."
+              : "Aucun travail ne correspond à ces filtres."
           }
         />
       ) : (
@@ -102,7 +243,7 @@ function SubmissionsPage() {
               page={pagination.currentPage}
               lastPage={pagination.lastPage}
               total={pagination.total}
-              onPageChange={setPage}
+              onPageChange={(page) => updateFilters({ page })}
             />
           ) : null}
         </div>
@@ -110,7 +251,11 @@ function SubmissionsPage() {
 
       <SubmissionGradeDialog submission={toGrade} onClose={() => setToGrade(null)} />
 
-      <FilePreviewModal url={preview?.url ?? null} title={preview?.title ?? ""} onClose={() => setPreview(null)} />
+      <FilePreviewModal
+        url={preview?.url ?? null}
+        title={preview?.title ?? ""}
+        onClose={() => setPreview(null)}
+      />
     </div>
   );
 }

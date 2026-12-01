@@ -11,18 +11,31 @@ const studentKey = (trainingId: string, studentId: string) =>
 /** La réponse n'a pas la forme { data: T } : on renvoie l'objet complet. */
 async function fetchTrainingStudent(
   trainingId: string,
-  studentId: string
+  studentId: string,
+  filters: Record<string, string | number | undefined> = {},
 ): Promise<APIInstructorStudentOverview | null> {
-  const response = await instructorFetch(`/api/instructor/trainings/${trainingId}/students/${studentId}`);
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== undefined && value !== "") params.set(key, String(value));
+  }
+  const query = params.toString();
+  const response = await instructorFetch(
+    `/api/instructor/trainings/${trainingId}/students/${studentId}${query ? `?${query}` : ""}`,
+  );
   if (response.status === 404) return null;
-  if (!response.ok) throw await parseApiError(response, "Erreur lors de la récupération du suivi de l'apprenant");
+  if (!response.ok)
+    throw await parseApiError(response, "Erreur lors de la récupération du suivi de l'apprenant");
   return response.json();
 }
 
-export function useInstructorTrainingStudent(trainingId: string | undefined, studentId: string | undefined) {
+export function useInstructorTrainingStudent(
+  trainingId: string | undefined,
+  studentId: string | undefined,
+  filters: Record<string, string | number | undefined> = {},
+) {
   const query = useQuery({
-    queryKey: studentKey(trainingId ?? "", studentId ?? ""),
-    queryFn: () => fetchTrainingStudent(trainingId as string, studentId as string),
+    queryKey: [...studentKey(trainingId ?? "", studentId ?? ""), filters],
+    queryFn: () => fetchTrainingStudent(trainingId as string, studentId as string, filters),
     enabled: !!trainingId && !!studentId,
     staleTime: 1000 * 30,
   });
