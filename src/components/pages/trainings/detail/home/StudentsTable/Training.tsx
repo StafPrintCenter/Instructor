@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AlertTriangle, Users } from "lucide-react";
+import { Users } from "lucide-react";
 import { AttendanceMarkDialog } from "@/components/pages/trainings/shared";
 import { useInstructorTrainingOverview } from "@/stores/useTrainingsStore";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
