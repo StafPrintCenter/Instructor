@@ -12,11 +12,17 @@ interface QuizAttemptsSectionProps {
   attempts: APIInstructorStudentQuizAttempt[];
   studentName: string;
   meta: InstructorPaginationMeta;
-  filters: { query: string; status: string; page: number };
+  filters: {
+    query: string;
+    status: "in_progress" | "submitted" | "expired" | "graded" | "all";
+    page: number;
+  };
   onFiltersChange: (
-    filters: Partial<
-      Record<"quizAttemptsQuery" | "quizAttemptsStatus" | "quizAttemptsPage", string | number>
-    >,
+    filters: Partial<{
+      quizAttemptsQuery: string;
+      quizAttemptsStatus: "in_progress" | "submitted" | "expired" | "graded" | "all";
+      quizAttemptsPage: number;
+    }>,
   ) => void;
 }
 
@@ -33,12 +39,13 @@ export function QuizAttemptsSection({
 
   return (
     <FollowUpCard title={`Tentatives de quiz (${meta.total})`}>
-      <FollowUpFilters
+      <FollowUpFilters<"in_progress" | "submitted" | "expired" | "graded" | "all">
         query={queryInput}
         status={filters.status}
         placeholder="Titre de la leçon du quiz"
         statusLabel="Filtrer les tentatives par statut"
         statusOptions={[
+          { value: "all", label: "Tous les statuts" },
           { value: "in_progress", label: "En cours" },
           { value: "submitted", label: "Soumise" },
           { value: "expired", label: "Expirée" },

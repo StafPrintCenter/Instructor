@@ -10,9 +10,17 @@ import { LessonProgressRow } from "./LessonProgressRow";
 interface LessonProgressSectionProps {
   lessons: APIInstructorStudentLessonProgress[];
   meta: InstructorPaginationMeta;
-  filters: { query: string; status: string; page: number };
+  filters: {
+    query: string;
+    status: "not_started" | "in_progress" | "completed" | "all";
+    page: number;
+  };
   onFiltersChange: (
-    filters: Partial<Record<"progressQuery" | "progressStatus" | "progressPage", string | number>>,
+    filters: Partial<{
+      progressQuery: string;
+      progressStatus: "not_started" | "in_progress" | "completed" | "all";
+      progressPage: number;
+    }>,
   ) => void;
 }
 
@@ -27,12 +35,13 @@ export function LessonProgressSection({
 
   return (
     <FollowUpCard title={`Progression par leçon (${meta.total})`}>
-      <FollowUpFilters
+      <FollowUpFilters<"not_started" | "in_progress" | "completed" | "all">
         query={queryInput}
         status={filters.status}
         placeholder="Titre de la leçon"
         statusLabel="Filtrer la progression par statut"
         statusOptions={[
+          { value: "all", label: "Tous les statuts" },
           { value: "not_started", label: "Non commencée" },
           { value: "in_progress", label: "En cours" },
           { value: "completed", label: "Terminée" },

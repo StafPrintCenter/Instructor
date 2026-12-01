@@ -2,7 +2,11 @@ import { useEffect, useState } from "react";
 import { CalendarCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { getAttendanceStatusBadgeClass, getAttendanceStatusLabel } from "@/data/attendance";
+import {
+  getAttendanceStatusBadgeClass,
+  getAttendanceStatusLabel,
+  type AttendanceStatus,
+} from "@/data/attendance";
 import type {
   APIInstructorStudentOverview,
   APIInstructorStudentAttendanceEntry,
@@ -34,11 +38,13 @@ function AttendanceEntry({ entry }: { entry: APIInstructorStudentAttendanceEntry
 
 interface AttendanceSectionProps {
   attendance: APIInstructorStudentOverview["attendance"];
-  filters: { query: string; status: string; page: number };
+  filters: { query: string; status: AttendanceStatus | "all"; page: number };
   onFiltersChange: (
-    filters: Partial<
-      Record<"attendanceQuery" | "attendanceStatus" | "attendancePage", string | number>
-    >,
+    filters: Partial<{
+      attendanceQuery: string;
+      attendanceStatus: AttendanceStatus | "all";
+      attendancePage: number;
+    }>,
   ) => void;
   onMark: () => void;
 }
@@ -61,12 +67,13 @@ export function AttendanceSection({
         </Button>
       }
     >
-      <FollowUpFilters
+      <FollowUpFilters<AttendanceStatus | "all">
         query={queryInput}
         status={filters.status}
         placeholder="Rechercher une date (AAAA-MM-JJ)"
         statusLabel="Filtrer l'assiduité par statut"
         statusOptions={[
+          { value: "all", label: "Tous les statuts" },
           { value: "present", label: "Présent" },
           { value: "late", label: "En retard" },
           { value: "absent", label: "Absent" },

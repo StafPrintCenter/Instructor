@@ -7,23 +7,23 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-interface FollowUpFilterOption {
-  value: string;
+interface FollowUpFilterOption<Value extends string> {
+  value: Value;
   label: string;
 }
 
-interface FollowUpFiltersProps {
+interface FollowUpFiltersProps<Value extends string> {
   query: string;
-  status: string;
+  status: Value;
   placeholder: string;
   statusLabel: string;
-  statusOptions: FollowUpFilterOption[];
+  statusOptions: FollowUpFilterOption<Value>[];
   onQueryChange: (query: string) => void;
   onSearch: () => void;
-  onStatusChange: (status: string) => void;
+  onStatusChange: (status: Value) => void;
 }
 
-export function FollowUpFilters({
+export function FollowUpFilters<Value extends string>({
   query,
   status,
   placeholder,
@@ -32,7 +32,7 @@ export function FollowUpFilters({
   onQueryChange,
   onSearch,
   onStatusChange,
-}: FollowUpFiltersProps) {
+}: FollowUpFiltersProps<Value>) {
   return (
     <div className="mb-4 flex flex-col gap-3 sm:flex-row">
       <ListSearchBar
@@ -42,12 +42,17 @@ export function FollowUpFilters({
         onSearch={onSearch}
         className="sm:flex-1"
       />
-      <Select value={status} onValueChange={onStatusChange}>
+      <Select
+        value={status}
+        onValueChange={(value) => {
+          const option = statusOptions.find((item) => item.value === value);
+          if (option) onStatusChange(option.value);
+        }}
+      >
         <SelectTrigger aria-label={statusLabel} className="sm:w-56">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">Tous les statuts</SelectItem>
           {statusOptions.map((option) => (
             <SelectItem key={option.value} value={option.value}>
               {option.label}

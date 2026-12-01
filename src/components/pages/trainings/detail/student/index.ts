@@ -17,3 +17,9 @@ export { StudentSubmissionsSection } from "./SubmissionsSection";
 
 export { QuizAttemptFeedbackDialog } from "./QuizAttemptFeedback";
 export { FollowUpFilters } from "./FollowUpFilters";
+export { StudentDetailContent } from "./StudentDetailContent";
+export type {
+  StudentDetailFilterUpdate,
+  StudentDetailFilters,
+} from "./StudentDetailContent";
+export { validateStudentDetailSearch } from "./search";

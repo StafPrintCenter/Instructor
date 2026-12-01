@@ -3,7 +3,7 @@ import { Inbox } from "lucide-react";
 import { EmptyState } from "@/components/shared";
 import { FilePreviewModal } from "@/components/site";
 import { SubmissionCard, SubmissionGradeDialog } from "@/components/pages/submissions";
-import type { APIInstructorSubmission } from "@/data/submissions";
+import type { APIInstructorSubmission, SubmissionStatus } from "@/data/submissions";
 import type { InstructorPaginationMeta } from "@/data/pagination";
 import { PaginationBar } from "@/components/site";
 import {
@@ -17,11 +17,13 @@ interface StudentSubmissionsSectionProps {
   student: APIInstructorTrainingStudentDetail;
   submissions: APIInstructorStudentSubmission[];
   meta: InstructorPaginationMeta;
-  filters: { query: string; status: string; page: number };
+  filters: { query: string; status: SubmissionStatus | "all"; page: number };
   onFiltersChange: (
-    filters: Partial<
-      Record<"submissionsQuery" | "submissionsStatus" | "submissionsPage", string | number>
-    >,
+    filters: Partial<{
+      submissionsQuery: string;
+      submissionsStatus: SubmissionStatus | "all";
+      submissionsPage: number;
+    }>,
   ) => void;
 }
 
@@ -41,12 +43,13 @@ export function StudentSubmissionsSection({
     <section className="space-y-3">
       <h2 className="font-display text-xl">Soumissions ({meta.total})</h2>
 
-      <FollowUpFilters
+      <FollowUpFilters<SubmissionStatus | "all">
         query={queryInput}
         status={filters.status}
         placeholder="Titre de leçon ou contenu de la soumission"
         statusLabel="Filtrer les soumissions par statut"
         statusOptions={[
+          { value: "all", label: "Tous les statuts" },
           { value: "submitted", label: "Soumis" },
           { value: "under_review", label: "En cours de correction" },
           { value: "validated", label: "Validé" },

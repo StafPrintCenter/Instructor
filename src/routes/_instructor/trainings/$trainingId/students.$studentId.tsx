@@ -1,82 +1,22 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { AttendanceMarkDialog } from "@/components/pages/trainings/shared";
 import {
-  AttendanceSection,
-  LessonProgressSection,
-  QuizAttemptsSection,
+  StudentDetailContent,
   StudentFollowUpError,
   StudentFollowUpFallback,
-  StudentFollowUpHeader,
   StudentFollowUpSkeleton,
-  StudentStatsGrid,
-  StudentSubmissionsSection,
+  validateStudentDetailSearch,
+} from "@/components/pages/trainings/detail/student";
+import type {
+  StudentDetailFilterUpdate,
+  StudentDetailFilters,
 } from "@/components/pages/trainings/detail/student";
 import { useInstructorTrainingStudent } from "@/stores/useTrainingStudentsStore";
 import { SITE } from "@/data/site";
 import { useDynamicPageMetadata } from "@/hooks/useDynamicPageMetadata";
 
 export const Route = createFileRoute("/_instructor/trainings/$trainingId/students/$studentId")({
-  validateSearch: (
-    search: Record<string, unknown>,
-  ): Partial<{
-    submissionsQuery: string;
-    submissionsStatus: string;
-    submissionsPage: number;
-    quizAttemptsQuery: string;
-    quizAttemptsStatus: string;
-    quizAttemptsPage: number;
-    progressQuery: string;
-    progressStatus: string;
-    progressPage: number;
-    attendanceQuery: string;
-    attendanceStatus: string;
-    attendancePage: number;
-  }> => ({
-    submissionsQuery:
-      typeof search.submissionsQuery === "string" ? search.submissionsQuery : undefined,
-    submissionsStatus: ["submitted", "under_review", "validated", "rejected"].includes(
-      String(search.submissionsStatus),
-    )
-      ? (search.submissionsStatus as string)
-      : undefined,
-    submissionsPage:
-      Number.isInteger(Number(search.submissionsPage)) && Number(search.submissionsPage) > 0
-        ? Number(search.submissionsPage)
-        : undefined,
-    quizAttemptsQuery:
-      typeof search.quizAttemptsQuery === "string" ? search.quizAttemptsQuery : undefined,
-    quizAttemptsStatus: ["in_progress", "submitted", "expired", "graded"].includes(
-      String(search.quizAttemptsStatus),
-    )
-      ? (search.quizAttemptsStatus as string)
-      : undefined,
-    quizAttemptsPage:
-      Number.isInteger(Number(search.quizAttemptsPage)) && Number(search.quizAttemptsPage) > 0
-        ? Number(search.quizAttemptsPage)
-        : undefined,
-    progressQuery: typeof search.progressQuery === "string" ? search.progressQuery : undefined,
-    progressStatus: ["not_started", "in_progress", "completed"].includes(
-      String(search.progressStatus),
-    )
-      ? (search.progressStatus as string)
-      : undefined,
-    progressPage:
-      Number.isInteger(Number(search.progressPage)) && Number(search.progressPage) > 0
-        ? Number(search.progressPage)
-        : undefined,
-    attendanceQuery:
-      typeof search.attendanceQuery === "string" ? search.attendanceQuery : undefined,
-    attendanceStatus: ["present", "late", "absent", "excused"].includes(
-      String(search.attendanceStatus),
-    )
-      ? (search.attendanceStatus as string)
-      : undefined,
-    attendancePage:
-      Number.isInteger(Number(search.attendancePage)) && Number(search.attendancePage) > 0
-        ? Number(search.attendancePage)
-        : undefined,
-  }),
+  validateSearch: validateStudentDetailSearch,
   head: () => ({
     meta: [
       { title: `${SITE.tool} - Suivi d'un apprenant | ${SITE.name}` },
@@ -93,7 +33,7 @@ export const Route = createFileRoute("/_instructor/trainings/$trainingId/student
 function StudentDetailPage() {
   const { trainingId, studentId } = Route.useParams();
   const search = Route.useSearch();
-  const filters = {
+  const filters: StudentDetailFilters = {
     submissionsQuery: search.submissionsQuery ?? "",
     submissionsStatus: search.submissionsStatus ?? "all",
     submissionsPage: search.submissionsPage ?? 1,
@@ -135,7 +75,12 @@ function StudentDetailPage() {
   useEffect(() => {
     if (!detail) return;
 
-    const corrections: Partial<typeof filters> = {};
+    const corrections: Partial<
+      Pick<
+        StudentDetailFilters,
+        "submissionsPage" | "quizAttemptsPage" | "progressPage" | "attendancePage"
+      >
+    > = {};
     if (filters.submissionsPage > detail.submissionsMeta.lastPage) {
       corrections.submissionsPage = Math.max(1, detail.submissionsMeta.lastPage);
     }
@@ -159,7 +104,6 @@ function StudentDetailPage() {
     filters.submissionsPage,
     navigate,
   ]);
-  const [attendanceOpen, setAttendanceOpen] = useState(false);
 
   const studentName = detail
     ? `${detail.data.firstName} ${detail.data.lastName}`.trim() || detail.data.email
@@ -192,69 +136,23 @@ function StudentDetailPage() {
     );
   }
 
-  const { data: student, lessonProgress, quizAttempts, submissions, attendance } = detail;
-  const updateFilters = <T extends object>(next: T) => {
-    void navigate({ search: (previous) => ({ ...previous, ...next }) });
-  };
-
   return (
-    <div className="space-y-8">
-      <StudentFollowUpHeader
-        trainingId={trainingId}
-        name={studentName}
-        email={student.email}
-        onMarkAttendance={() => setAttendanceOpen(true)}
-      />
-
-      <StudentStatsGrid student={student} attendanceRatio={attendance.ratio} />
-      <StudentSubmissionsSection
-        student={student}
-        submissions={submissions}
-        meta={detail.submissionsMeta}
-        filters={{
-          query: filters.submissionsQuery,
-          status: filters.submissionsStatus,
-          page: filters.submissionsPage,
-        }}
-        onFiltersChange={updateFilters}
-      />
-      <QuizAttemptsSection
-        attempts={quizAttempts}
-        studentName={studentName}
-        meta={detail.quizAttemptsMeta}
-        filters={{
-          query: filters.quizAttemptsQuery,
-          status: filters.quizAttemptsStatus,
-          page: filters.quizAttemptsPage,
-        }}
-        onFiltersChange={updateFilters}
-      />
-      <LessonProgressSection
-        lessons={lessonProgress}
-        meta={detail.lessonProgressMeta}
-        filters={{
-          query: filters.progressQuery,
-          status: filters.progressStatus,
-          page: filters.progressPage,
-        }}
-        onFiltersChange={updateFilters}
-      />
-      <AttendanceSection
-        attendance={attendance}
-        filters={{
-          query: filters.attendanceQuery,
-          status: filters.attendanceStatus,
-          page: filters.attendancePage,
-        }}
-        onFiltersChange={updateFilters}
-        onMark={() => setAttendanceOpen(true)}
-      />
-
-      <AttendanceMarkDialog
-        enrollmentId={attendanceOpen ? student.enrollmentId : null}
-        studentName={studentName}
-        onClose={() => setAttendanceOpen(false)}
-      />
-    </div>
+    <StudentDetailContent
+      trainingId={trainingId}
+      detail={detail}
+      studentName={studentName}
+      filters={filters}
+      onFiltersChange={(next: StudentDetailFilterUpdate) => {
+        const updates = {
+          ...next,
+          submissionsStatus: next.submissionsStatus === "all" ? undefined : next.submissionsStatus,
+          quizAttemptsStatus:
+            next.quizAttemptsStatus === "all" ? undefined : next.quizAttemptsStatus,
+          progressStatus: next.progressStatus === "all" ? undefined : next.progressStatus,
+          attendanceStatus: next.attendanceStatus === "all" ? undefined : next.attendanceStatus,
+        };
+        void navigate({ search: (previous) => ({ ...previous, ...updates }) });
+      }}
+    />
   );
 }
