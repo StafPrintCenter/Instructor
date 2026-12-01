@@ -17,13 +17,19 @@ export function CorrectionStatementCard({ brief, instructions }: CorrectionState
         {brief ? (
           <div className="space-y-1">
             <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Résumé</p>
-            <p className="whitespace-pre-wrap text-sm">{brief}</p>
+            <div
+              className="rich-text-content whitespace-pre-wrap text-sm"
+              dangerouslySetInnerHTML={{ __html: brief }}
+            />
           </div>
         ) : null}
         {instructions ? (
           <div className="space-y-1">
             <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Consignes</p>
-            <p className="whitespace-pre-wrap text-sm">{instructions}</p>
+            <div
+              className="rich-text-content whitespace-pre-wrap text-sm"
+              dangerouslySetInnerHTML={{ __html: instructions }}
+            />
           </div>
         ) : null}
       </CardContent>
