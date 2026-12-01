@@ -3,8 +3,8 @@ import { AlertTriangle, Users } from "lucide-react";
 import { AttendanceMarkDialog } from "@/components/pages/trainings/shared";
 import { useInstructorTrainingOverview } from "@/stores/useTrainingsStore";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { StudentsFilters } from "./StudentsFilters";
-import { StudentsTableContent } from "./StudentsTableContent";
+import { StudentsFilters } from "./Filters";
+import { StudentsTableContent } from "./TableContent";
 import type { TrainingStudentsTableProps } from "./types";
 
 export function TrainingStudentsTable({

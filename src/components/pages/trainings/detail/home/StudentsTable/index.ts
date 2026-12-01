@@ -1,2 +1,2 @@
-export { TrainingStudentsTable } from "./TrainingStudentsTable";
+export { TrainingStudentsTable } from "./StudentsTable";
 export type { TrainingStudentsTableFilters, TrainingStudentsTableProps } from "./types";
