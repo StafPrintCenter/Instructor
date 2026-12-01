@@ -4,7 +4,7 @@ import { AttendanceMarkDialog } from "@/components/pages/trainings/shared";
 import { useInstructorTrainingOverview } from "@/stores/useTrainingsStore";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StudentsFilters } from "./Filters";
-import { StudentsTableContent } from "./TableContent";
+import { StudentsTableContent } from "./Content";
 import type { TrainingStudentsTableProps } from "./types";
 
 export function TrainingStudentsTable({
