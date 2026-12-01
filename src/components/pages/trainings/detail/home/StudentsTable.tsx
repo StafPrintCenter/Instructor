@@ -1,20 +1,32 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { AlertTriangle, CalendarCheck, Eye, Mail, RefreshCw, Search, Users } from "lucide-react";
+import { AlertTriangle, CalendarCheck, Eye, Mail, RefreshCw, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { PaginationBar } from "@/components/site";
 import { AttendanceMarkDialog } from "@/components/pages/trainings/shared";
 import { UserAvatar } from "@/components/site/UserAvatar";
 import { formatDate } from "@/lib/date-time";
 import { cn } from "@/lib/utils";
-import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { ListSearchBar } from "@/components/site";
 import { useInstructorTrainingOverview } from "@/stores/useTrainingsStore";
 import {
   getPaymentStatusBadgeClass,
@@ -26,7 +38,10 @@ import {
 
 function PaymentBadge({ status }: { status: PaymentStatus | string | null | undefined }) {
   return (
-    <Badge variant="outline" className={cn("border font-medium", getPaymentStatusBadgeClass(status))}>
+    <Badge
+      variant="outline"
+      className={cn("border font-medium", getPaymentStatusBadgeClass(status))}
+    >
       {getPaymentStatusLabel(status)}
     </Badge>
   );
@@ -36,29 +51,41 @@ interface TrainingStudentsTableProps {
   trainingId: string;
   students: APIInstructorTrainingOverview["students"];
   mainColor: string;
+  filters: {
+    query: string;
+    sortBy: InstructorTrainingStudentSort;
+    sortDir: "asc" | "desc";
+    paymentStatus: PaymentStatus | "all";
+    page: number;
+  };
+  onFiltersChange: (filters: Partial<TrainingStudentsTableProps["filters"]>) => void;
 }
 
-export function TrainingStudentsTable({ trainingId, students, mainColor }: TrainingStudentsTableProps) {
-  const [attendanceFor, setAttendanceFor] = useState<{ enrollmentId: string; name: string } | null>(null);
-  const [search, setSearch] = useState("");
-  const [sortBy, setSortBy] = useState<InstructorTrainingStudentSort>("default");
-  const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
-  const [page, setPage] = useState(1);
-  const debouncedSearch = useDebouncedValue(search.trim());
+export function TrainingStudentsTable({
+  trainingId,
+  students,
+  mainColor,
+  filters,
+  onFiltersChange,
+}: TrainingStudentsTableProps) {
+  const [attendanceFor, setAttendanceFor] = useState<{ enrollmentId: string; name: string } | null>(
+    null,
+  );
+  const [search, setSearch] = useState(filters.query);
+  useEffect(() => setSearch(filters.query), [filters.query]);
   const { overview, isLoading, isError, refetch } = useInstructorTrainingOverview(trainingId, {
-    query: debouncedSearch,
-    sortBy,
-    sortDir,
-    page,
+    query: filters.query,
+    sortBy: filters.sortBy,
+    sortDir: filters.sortDir,
+    paymentStatus: filters.paymentStatus,
+    page: filters.page,
     perPage: 12,
   });
   const pageStudents = overview?.students ?? students;
 
   const updateSort = (value: string) => {
     const nextSort = value as InstructorTrainingStudentSort;
-    setSortBy(nextSort);
-    setSortDir(nextSort === "alpha" ? "asc" : "desc");
-    setPage(1);
+    onFiltersChange({ sortBy: nextSort, sortDir: nextSort === "alpha" ? "asc" : "desc", page: 1 });
   };
 
   return (
@@ -66,49 +93,73 @@ export function TrainingStudentsTable({ trainingId, students, mainColor }: Train
       <Card className="border-border/70">
         <CardHeader className="gap-4">
           <CardTitle className="flex items-center gap-2 font-display text-xl">
-            <Users className="size-5" style={{ color: mainColor }} /> Apprenants inscrits ({pageStudents.meta.total})
+            <Users className="size-5" style={{ color: mainColor }} /> Apprenants inscrits (
+            {pageStudents.meta.total})
           </CardTitle>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <div className="relative min-w-0 flex-1">
-              <Label htmlFor="training-students-search" className="sr-only">Rechercher un apprenant</Label>
-              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                id="training-students-search"
-                value={search}
-                onChange={(event) => {
-                  setSearch(event.target.value);
-                  setPage(1);
-                }}
-                placeholder="Rechercher par prénom, nom ou email"
-                className="pl-9"
-              />
-            </div>
+            <ListSearchBar
+              value={search}
+              onChange={setSearch}
+              onSearch={() => onFiltersChange({ query: search.trim(), page: 1 })}
+              placeholder="Rechercher par prénom, nom ou email"
+              className="sm:flex-1"
+            />
             <div className="flex gap-2">
               <div className="w-full sm:w-44">
-                <Label htmlFor="training-students-sort" className="sr-only">Trier les apprenants</Label>
-                <Select value={sortBy} onValueChange={updateSort}>
-                  <SelectTrigger id="training-students-sort"><SelectValue /></SelectTrigger>
+                <Label htmlFor="training-students-sort" className="sr-only">
+                  Trier les apprenants
+                </Label>
+                <Select value={filters.sortBy} onValueChange={updateSort}>
+                  <SelectTrigger id="training-students-sort">
+                    <SelectValue />
+                  </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="default">Plus récents</SelectItem>
                     <SelectItem value="alpha">Ordre alphabétique</SelectItem>
                     <SelectItem value="progress">Progression</SelectItem>
                     <SelectItem value="date">Date d'inscription</SelectItem>
+                    <SelectItem value="attendance">Assiduité</SelectItem>
+                    <SelectItem value="lastActivity">Dernière activité</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="w-32">
-                <Label htmlFor="training-students-sort-dir" className="sr-only">Ordre de tri</Label>
+                <Label htmlFor="training-students-sort-dir" className="sr-only">
+                  Ordre de tri
+                </Label>
                 <Select
-                  value={sortDir}
+                  value={filters.sortDir}
                   onValueChange={(value: "asc" | "desc") => {
-                    setSortDir(value);
-                    setPage(1);
+                    onFiltersChange({ sortDir: value, page: 1 });
                   }}
                 >
-                  <SelectTrigger id="training-students-sort-dir"><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="training-students-sort-dir">
+                    <SelectValue />
+                  </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="asc">Croissant</SelectItem>
                     <SelectItem value="desc">Décroissant</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="w-full sm:w-40">
+                <Label htmlFor="training-students-payment" className="sr-only">
+                  Filtrer par paiement
+                </Label>
+                <Select
+                  value={filters.paymentStatus}
+                  onValueChange={(paymentStatus: PaymentStatus | "all") =>
+                    onFiltersChange({ paymentStatus, page: 1 })
+                  }
+                >
+                  <SelectTrigger id="training-students-payment">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Tous les paiements</SelectItem>
+                    <SelectItem value="paid">Payé</SelectItem>
+                    <SelectItem value="partial">Acompte</SelectItem>
+                    <SelectItem value="unpaid">Non payé</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -134,7 +185,7 @@ export function TrainingStudentsTable({ trainingId, students, mainColor }: Train
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <Users className="size-12 text-muted-foreground/40" />
               <p className="mt-3 text-sm font-medium text-muted-foreground">
-                {debouncedSearch
+                {filters.query
                   ? "Aucun apprenant ne correspond à cette recherche."
                   : "Aucun apprenant n'est encore inscrit à cette formation."}
               </p>
@@ -155,7 +206,9 @@ export function TrainingStudentsTable({ trainingId, students, mainColor }: Train
                   </TableHeader>
                   <TableBody>
                     {pageStudents.data.map((student) => {
-                      const fullName = `${student.firstName ?? ""} ${student.lastName ?? ""}`.trim() || "Apprenant";
+                      const fullName =
+                        `${student.firstName ?? ""} ${student.lastName ?? ""}`.trim() ||
+                        "Apprenant";
 
                       return (
                         <TableRow key={student.enrollmentId}>
@@ -201,14 +254,21 @@ export function TrainingStudentsTable({ trainingId, students, mainColor }: Train
                             )}
                           </TableCell>
                           <TableCell className="text-xs text-muted-foreground">
-                            {student.lastActivityAt ? formatDate(student.lastActivityAt) : "Jamais connecté"}
+                            {student.lastActivityAt
+                              ? formatDate(student.lastActivityAt)
+                              : "Jamais connecté"}
                           </TableCell>
                           <TableCell>
                             <div className="flex items-center justify-end gap-1.5">
                               <Button
                                 size="sm"
                                 variant="outline"
-                                onClick={() => setAttendanceFor({ enrollmentId: student.enrollmentId, name: fullName })}
+                                onClick={() =>
+                                  setAttendanceFor({
+                                    enrollmentId: student.enrollmentId,
+                                    name: fullName,
+                                  })
+                                }
                               >
                                 <CalendarCheck className="size-4" /> Assiduité
                               </Button>
@@ -232,7 +292,7 @@ export function TrainingStudentsTable({ trainingId, students, mainColor }: Train
                 page={pageStudents.meta.currentPage}
                 lastPage={pageStudents.meta.lastPage}
                 total={pageStudents.meta.total}
-                onPageChange={setPage}
+                onPageChange={(page) => onFiltersChange({ page })}
               />
             </>
           )}
