@@ -1,6 +1,10 @@
 import { useMemo, useState } from "react";
-import { useDebouncedValue } from "@/hooks/useDebouncedValue";
-import type { GradedFilter, InstructorCorrectionsFilters, SubmissionKind, SubmissionStatus } from "@/data/submissions";
+import type {
+  GradedFilter,
+  InstructorCorrectionsFilters,
+  SubmissionKind,
+  SubmissionStatus,
+} from "@/data/submissions";
 
 export interface CorrectionFiltersState {
   graded: GradedFilter;
@@ -26,7 +30,6 @@ export function useCorrectionFilters() {
   const [filters, setFilters] = useState<CorrectionFiltersState>(DEFAULT_CORRECTION_FILTERS);
   const [page, setPage] = useState(1);
 
-  const debouncedQuery = useDebouncedValue(filters.query.trim());
   const isRangeInvalid = !!filters.from && !!filters.to && filters.to < filters.from;
 
   const params = useMemo<InstructorCorrectionsFilters>(
@@ -35,12 +38,22 @@ export function useCorrectionFilters() {
       status: filters.status === "all" ? undefined : filters.status,
       trainingId: filters.trainingId === "all" ? undefined : filters.trainingId,
       kind: filters.kind === "all" ? undefined : filters.kind,
-      query: debouncedQuery || undefined,
+      query: filters.query.trim() || undefined,
       from: filters.from || undefined,
       to: isRangeInvalid ? undefined : filters.to || undefined,
       page,
     }),
-    [filters.graded, filters.status, filters.trainingId, filters.kind, debouncedQuery, filters.from, filters.to, isRangeInvalid, page]
+    [
+      filters.graded,
+      filters.status,
+      filters.trainingId,
+      filters.kind,
+      filters.query,
+      filters.from,
+      filters.to,
+      isRangeInvalid,
+      page,
+    ],
   );
 
   const patch = (next: Partial<CorrectionFiltersState>) => {
@@ -61,5 +74,15 @@ export function useCorrectionFilters() {
     filters.from !== "" ||
     filters.to !== "";
 
-  return { filters, params, page, setPage, patch, changeGraded, reset, isRangeInvalid, hasActiveFilters };
+  return {
+    filters,
+    params,
+    page,
+    setPage,
+    patch,
+    changeGraded,
+    reset,
+    isRangeInvalid,
+    hasActiveFilters,
+  };
 }

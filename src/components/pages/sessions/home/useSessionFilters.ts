@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import type { InstructorSessionFilters, SessionModality, SessionStatus } from "@/data/sessions";
 
 export interface SessionListFilters {
@@ -23,13 +22,15 @@ export const DEFAULT_SESSION_FILTERS: SessionListFilters = {
 };
 
 /** Filtres communs à la liste et au calendrier */
-export type SharedSessionParams = Pick<InstructorSessionFilters, "status" | "modality" | "trainingId" | "query">;
+export type SharedSessionParams = Pick<
+  InstructorSessionFilters,
+  "status" | "modality" | "trainingId" | "query"
+>;
 
 export function useSessionFilters() {
   const [filters, setFilters] = useState<SessionListFilters>(DEFAULT_SESSION_FILTERS);
   const [page, setPage] = useState(1);
 
-  const debouncedQuery = useDebouncedValue(filters.query.trim());
   const isRangeInvalid = !!filters.from && !!filters.to && filters.to < filters.from;
 
   const sharedParams = useMemo<SharedSessionParams>(
@@ -37,9 +38,9 @@ export function useSessionFilters() {
       status: filters.status === "all" ? undefined : filters.status,
       modality: filters.modality === "all" ? undefined : filters.modality,
       trainingId: filters.trainingId === "all" ? undefined : filters.trainingId,
-      query: debouncedQuery || undefined,
+      query: filters.query.trim() || undefined,
     }),
-    [filters.status, filters.modality, filters.trainingId, debouncedQuery]
+    [filters.status, filters.modality, filters.trainingId, filters.query],
   );
 
   // Liste : `to` est ignoré s'il est antérieur à `from`
@@ -51,7 +52,7 @@ export function useSessionFilters() {
       to: isRangeInvalid ? undefined : filters.to || undefined,
       page,
     }),
-    [sharedParams, filters.upcoming, filters.from, filters.to, isRangeInvalid, page]
+    [sharedParams, filters.upcoming, filters.from, filters.to, isRangeInvalid, page],
   );
 
   const patch = (next: Partial<SessionListFilters>) => {
@@ -62,7 +63,10 @@ export function useSessionFilters() {
   const reset = () => patch({ ...DEFAULT_SESSION_FILTERS, upcoming: filters.upcoming });
 
   const hasSharedFilters =
-    filters.status !== "all" || filters.modality !== "all" || filters.trainingId !== "all" || filters.query !== "";
+    filters.status !== "all" ||
+    filters.modality !== "all" ||
+    filters.trainingId !== "all" ||
+    filters.query !== "";
 
   return {
     filters,
