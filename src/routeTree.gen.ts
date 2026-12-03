@@ -40,6 +40,7 @@ import { Route as InstructorCommunityPostsIdRouteImport } from './routes/_instru
 import { Route as InstructorCommunityReportsIndexRouteImport } from './routes/_instructor/community/reports/index'
 import { Route as InstructorCommunityReportsIdRouteImport } from './routes/_instructor/community/reports/$id'
 import { Route as InstructorTrainingsTrainingIdIndexRouteImport } from './routes/_instructor/trainings/$trainingId/index'
+import { Route as InstructorTrainingsTrainingIdAccessRouteImport } from './routes/_instructor/trainings/$trainingId/access'
 import { Route as InstructorTrainingsTrainingIdManageRouteImport } from './routes/_instructor/trainings/$trainingId/manage'
 import { Route as InstructorTrainingsTrainingIdSubmissionsRouteImport } from './routes/_instructor/trainings/$trainingId/submissions'
 import { Route as InstructorTrainingsTrainingIdSessionsSessionIdRouteImport } from './routes/_instructor/trainings/$trainingId/sessions.$sessionId'
@@ -210,6 +211,12 @@ const InstructorTrainingsTrainingIdIndexRoute =
     path: '/trainings/$trainingId/',
     getParentRoute: () => InstructorRoute,
   } as any)
+const InstructorTrainingsTrainingIdAccessRoute =
+  InstructorTrainingsTrainingIdAccessRouteImport.update({
+    id: '/trainings/$trainingId/access',
+    path: '/trainings/$trainingId/access',
+    getParentRoute: () => InstructorRoute,
+  } as any)
 const InstructorTrainingsTrainingIdManageRoute =
   InstructorTrainingsTrainingIdManageRouteImport.update({
     id: '/trainings/$trainingId/manage',
@@ -262,6 +269,7 @@ export interface FileRoutesByFullPath {
   '/trainings/': typeof InstructorTrainingsIndexRoute
   '/community/posts/$id': typeof InstructorCommunityPostsIdRoute
   '/community/reports/$id': typeof InstructorCommunityReportsIdRoute
+  '/trainings/$trainingId/access': typeof InstructorTrainingsTrainingIdAccessRoute
   '/trainings/$trainingId/manage': typeof InstructorTrainingsTrainingIdManageRoute
   '/trainings/$trainingId/submissions': typeof InstructorTrainingsTrainingIdSubmissionsRoute
   '/community/posts/': typeof InstructorCommunityPostsIndexRoute
@@ -297,6 +305,7 @@ export interface FileRoutesByTo {
   '/trainings': typeof InstructorTrainingsIndexRoute
   '/community/posts/$id': typeof InstructorCommunityPostsIdRoute
   '/community/reports/$id': typeof InstructorCommunityReportsIdRoute
+  '/trainings/$trainingId/access': typeof InstructorTrainingsTrainingIdAccessRoute
   '/trainings/$trainingId/manage': typeof InstructorTrainingsTrainingIdManageRoute
   '/trainings/$trainingId/submissions': typeof InstructorTrainingsTrainingIdSubmissionsRoute
   '/community/posts': typeof InstructorCommunityPostsIndexRoute
@@ -335,6 +344,7 @@ export interface FileRoutesById {
   '/_instructor/trainings/': typeof InstructorTrainingsIndexRoute
   '/_instructor/community/posts/$id': typeof InstructorCommunityPostsIdRoute
   '/_instructor/community/reports/$id': typeof InstructorCommunityReportsIdRoute
+  '/_instructor/trainings/$trainingId/access': typeof InstructorTrainingsTrainingIdAccessRoute
   '/_instructor/trainings/$trainingId/manage': typeof InstructorTrainingsTrainingIdManageRoute
   '/_instructor/trainings/$trainingId/submissions': typeof InstructorTrainingsTrainingIdSubmissionsRoute
   '/_instructor/community/posts/': typeof InstructorCommunityPostsIndexRoute
@@ -372,6 +382,7 @@ export interface FileRouteTypes {
     | '/trainings/'
     | '/community/posts/$id'
     | '/community/reports/$id'
+    | '/trainings/$trainingId/access'
     | '/trainings/$trainingId/manage'
     | '/trainings/$trainingId/submissions'
     | '/community/posts/'
@@ -407,6 +418,7 @@ export interface FileRouteTypes {
     | '/trainings'
     | '/community/posts/$id'
     | '/community/reports/$id'
+    | '/trainings/$trainingId/access'
     | '/trainings/$trainingId/manage'
     | '/trainings/$trainingId/submissions'
     | '/community/posts'
@@ -444,6 +456,7 @@ export interface FileRouteTypes {
     | '/_instructor/trainings/'
     | '/_instructor/community/posts/$id'
     | '/_instructor/community/reports/$id'
+    | '/_instructor/trainings/$trainingId/access'
     | '/_instructor/trainings/$trainingId/manage'
     | '/_instructor/trainings/$trainingId/submissions'
     | '/_instructor/community/posts/'
@@ -680,6 +693,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InstructorTrainingsTrainingIdIndexRouteImport
       parentRoute: typeof InstructorRoute
     }
+    '/_instructor/trainings/$trainingId/access': {
+      id: '/_instructor/trainings/$trainingId/access'
+      path: '/trainings/$trainingId/access'
+      fullPath: '/trainings/$trainingId/access'
+      preLoaderRoute: typeof InstructorTrainingsTrainingIdAccessRouteImport
+      parentRoute: typeof InstructorRoute
+    }
     '/_instructor/trainings/$trainingId/manage': {
       id: '/_instructor/trainings/$trainingId/manage'
       path: '/trainings/$trainingId/manage'
@@ -748,6 +768,7 @@ interface InstructorRouteChildren {
   InstructorTrainingsIndexRoute: typeof InstructorTrainingsIndexRoute
   InstructorCommunityPostsIdRoute: typeof InstructorCommunityPostsIdRoute
   InstructorCommunityReportsIdRoute: typeof InstructorCommunityReportsIdRoute
+  InstructorTrainingsTrainingIdAccessRoute: typeof InstructorTrainingsTrainingIdAccessRoute
   InstructorTrainingsTrainingIdManageRoute: typeof InstructorTrainingsTrainingIdManageRoute
   InstructorTrainingsTrainingIdSubmissionsRoute: typeof InstructorTrainingsTrainingIdSubmissionsRoute
   InstructorCommunityPostsIndexRoute: typeof InstructorCommunityPostsIndexRoute
@@ -777,6 +798,8 @@ const InstructorRouteChildren: InstructorRouteChildren = {
   InstructorTrainingsIndexRoute: InstructorTrainingsIndexRoute,
   InstructorCommunityPostsIdRoute: InstructorCommunityPostsIdRoute,
   InstructorCommunityReportsIdRoute: InstructorCommunityReportsIdRoute,
+  InstructorTrainingsTrainingIdAccessRoute:
+    InstructorTrainingsTrainingIdAccessRoute,
   InstructorTrainingsTrainingIdManageRoute:
     InstructorTrainingsTrainingIdManageRoute,
   InstructorTrainingsTrainingIdSubmissionsRoute:
