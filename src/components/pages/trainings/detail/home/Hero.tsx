@@ -1,8 +1,13 @@
 import { Link } from "@tanstack/react-router";
-import { CalendarDays, ClipboardList } from "lucide-react";
+import { CalendarDays, ClipboardList, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { getTrainingLevelBadgeClass, getTrainingStatusBadgeClass, getTrainingStatusLabel, type APIInstructorTrainingDetail } from "@/data/trainings";
+import {
+  getTrainingLevelBadgeClass,
+  getTrainingStatusBadgeClass,
+  getTrainingStatusLabel,
+  type APIInstructorTrainingDetail,
+} from "@/data/trainings";
 import { cn } from "@/lib/utils";
 
 interface TrainingHeroProps {
@@ -39,6 +44,11 @@ export function TrainingDetailHero({ training, trainingId, mainColor }: Training
               </Link>
             </Button>
             <Button asChild variant="soft">
+              <Link to="/trainings/$trainingId/access" params={{ trainingId }}>
+                <ShieldCheck className="size-4" /> Mon rôle et mes accès
+              </Link>
+            </Button>
+            <Button asChild variant="soft">
               <a href="#sessions">
                 <CalendarDays className="size-4" /> Sessions
               </a>
@@ -47,25 +57,38 @@ export function TrainingDetailHero({ training, trainingId, mainColor }: Training
         </div>
 
         <div className="flex items-stretch gap-3.5">
-          <div className="my-1 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: mainColor }} />
-          <h1 className="font-display text-2xl font-bold leading-tight sm:text-3xl">{training.title}</h1>
+          <div
+            className="my-1 w-1.5 shrink-0 rounded-full"
+            style={{ backgroundColor: mainColor }}
+          />
+          <h1 className="font-display text-2xl font-bold leading-tight sm:text-3xl">
+            {training.title}
+          </h1>
         </div>
 
         <p className="max-w-3xl text-sm text-muted-foreground sm:text-base">{training.short}</p>
 
         <div className="flex flex-wrap items-center gap-2.5 pt-2 text-xs sm:text-sm">
-          <Badge variant="outline" className={cn("border font-medium", getTrainingLevelBadgeClass(training.level))}>
+          <Badge
+            variant="outline"
+            className={cn("border font-medium", getTrainingLevelBadgeClass(training.level))}
+          >
             {training.level}
           </Badge>
-          <Badge variant="outline" className={cn("border font-medium", getTrainingStatusBadgeClass(training.status))}>
+          <Badge
+            variant="outline"
+            className={cn("border font-medium", getTrainingStatusBadgeClass(training.status))}
+          >
             {getTrainingStatusLabel(training.status)}
           </Badge>
-          <span
-            className="rounded-full px-3 py-1 font-display font-semibold text-white shadow-sm"
-            style={{ backgroundColor: mainColor }}
-          >
-            {training.price.toLocaleString("fr-FR")} FCFA
-          </span>
+          {typeof training.price === "number" ? (
+            <span
+              className="rounded-full px-3 py-1 font-display font-semibold text-white shadow-sm"
+              style={{ backgroundColor: mainColor }}
+            >
+              {training.price.toLocaleString("fr-FR")} FCFA
+            </span>
+          ) : null}
         </div>
       </div>
     </div>
