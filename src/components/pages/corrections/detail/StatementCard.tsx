@@ -16,7 +16,9 @@ export function CorrectionStatementCard({ brief, instructions }: CorrectionState
       <CardContent className="space-y-4">
         {brief ? (
           <div className="space-y-1">
-            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Résumé</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              Résumé
+            </p>
             <div
               className="rich-text-content whitespace-pre-wrap text-sm"
               dangerouslySetInnerHTML={{ __html: brief }}
@@ -25,7 +27,9 @@ export function CorrectionStatementCard({ brief, instructions }: CorrectionState
         ) : null}
         {instructions ? (
           <div className="space-y-1">
-            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Consignes</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              Consignes
+            </p>
             <div
               className="rich-text-content whitespace-pre-wrap text-sm"
               dangerouslySetInnerHTML={{ __html: instructions }}
