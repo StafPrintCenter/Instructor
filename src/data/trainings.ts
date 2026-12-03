@@ -47,7 +47,7 @@ export interface APIInstructorTrainingDetail {
   level: TrainingLevel;
   duration: string;
   durationHours: number;
-  price: number;
+  price: number | null;
   startDate: string | null;
   endDate: string | null;
   location: string | null;
@@ -89,6 +89,41 @@ export interface APIInstructorTrainingOverview {
   };
   averageProgress: number | null;
   progressTrackingAvailable: boolean;
+}
+
+export interface InstructorTrainingCapabilities {
+  content: {
+    view: boolean;
+    create: boolean;
+    manageOwnContent: boolean;
+    manageOtherInstructorsContent: boolean;
+  };
+  sessions: {
+    view: boolean;
+    manage: boolean;
+  };
+  students: {
+    viewProgress: boolean;
+    viewContactDetails: boolean;
+    viewFinancialData: boolean;
+    gradeSubmissions: boolean;
+    provideQuizFeedback: boolean;
+    markAttendance: boolean;
+  };
+  reports: {
+    view: boolean;
+    escalate: boolean;
+    resolve: boolean;
+  };
+}
+
+export interface APIInstructorTrainingAccess {
+  data: {
+    trainingId: string;
+    trainingTitle: string;
+    role: InstructorTrainingRole;
+    capabilities: InstructorTrainingCapabilities;
+  };
 }
 
 export type InstructorTrainingStudentSort =
