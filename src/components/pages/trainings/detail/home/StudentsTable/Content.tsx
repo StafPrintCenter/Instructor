@@ -34,6 +34,8 @@ interface StudentsTableContentProps {
   trainingId: string;
   students: APIInstructorTrainingOverview["students"];
   filters: TrainingStudentsTableFilters;
+  canViewContactDetails: boolean;
+  canViewFinancialData: boolean;
   isLoading: boolean;
   isError: boolean;
   onRetry: () => void;
@@ -45,6 +47,8 @@ export function StudentsTableContent({
   trainingId,
   students,
   filters,
+  canViewContactDetails,
+  canViewFinancialData,
   isLoading,
   isError,
   onRetry,
@@ -93,7 +97,7 @@ export function StudentsTableContent({
           <TableHeader>
             <TableRow>
               <TableHead>Apprenant</TableHead>
-              <TableHead>Paiement</TableHead>
+              {canViewFinancialData ? <TableHead>Paiement</TableHead> : null}
               <TableHead>Progression</TableHead>
               <TableHead>Assiduité</TableHead>
               <TableHead>Dernière activité</TableHead>
@@ -123,16 +127,20 @@ export function StudentsTableContent({
                         >
                           {fullName}
                         </Link>
-                        <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                          <Mail className="size-3" />
-                          {student.email}
-                        </p>
+                        {canViewContactDetails && student.email ? (
+                          <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                            <Mail className="size-3" />
+                            {student.email}
+                          </p>
+                        ) : null}
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell>
-                    <PaymentBadge status={student.paymentStatus} />
-                  </TableCell>
+                  {canViewFinancialData ? (
+                    <TableCell>
+                      <PaymentBadge status={student.paymentStatus} />
+                    </TableCell>
+                  ) : null}
                   <TableCell className="min-w-35">
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between text-xs">
