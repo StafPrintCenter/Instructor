@@ -16,6 +16,8 @@ export interface TrainingStudentsTableProps {
   trainingId: string;
   students: APIInstructorTrainingOverview["students"];
   mainColor: string;
+  canViewContactDetails: boolean;
+  canViewFinancialData: boolean;
   filters: TrainingStudentsTableFilters;
   onFiltersChange: (filters: Partial<TrainingStudentsTableFilters>) => void;
 }
