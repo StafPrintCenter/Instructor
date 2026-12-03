@@ -13,10 +13,6 @@ export function AccessContent({ trainingTitle, role, capabilities }: AccessConte
     <>
       <AccessSummary trainingTitle={trainingTitle} role={role} />
       <AccessPermissions capabilities={capabilities} />
-      <p className="text-xs text-muted-foreground">
-        Les autorisations affichées complètent les règles de statut des contenus et des sessions.
-        Les vérifications sont aussi appliquées par l'API.
-      </p>
     </>
   );
 }
