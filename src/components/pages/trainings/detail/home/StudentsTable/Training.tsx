@@ -11,6 +11,8 @@ export function TrainingStudentsTable({
   trainingId,
   students,
   mainColor,
+  canViewContactDetails,
+  canViewFinancialData,
   filters,
   onFiltersChange,
 }: TrainingStudentsTableProps) {
@@ -21,7 +23,7 @@ export function TrainingStudentsTable({
     query: filters.query,
     sortBy: filters.sortBy,
     sortDir: filters.sortDir,
-    paymentStatus: filters.paymentStatus,
+    paymentStatus: canViewFinancialData ? filters.paymentStatus : "all",
     page: filters.page,
     perPage: 12,
   });
@@ -35,13 +37,20 @@ export function TrainingStudentsTable({
             <Users className="size-5" style={{ color: mainColor }} /> Apprenants inscrits (
             {pageStudents.meta.total})
           </CardTitle>
-          <StudentsFilters filters={filters} onFiltersChange={onFiltersChange} />
+          <StudentsFilters
+            filters={filters}
+            canViewContactDetails={canViewContactDetails}
+            canViewFinancialData={canViewFinancialData}
+            onFiltersChange={onFiltersChange}
+          />
         </CardHeader>
         <CardContent>
           <StudentsTableContent
             trainingId={trainingId}
             students={pageStudents}
             filters={filters}
+            canViewContactDetails={canViewContactDetails}
+            canViewFinancialData={canViewFinancialData}
             isLoading={isLoading}
             isError={isError}
             onRetry={() => refetch()}
