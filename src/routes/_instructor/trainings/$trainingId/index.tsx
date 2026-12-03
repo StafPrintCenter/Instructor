@@ -82,6 +82,9 @@ function TrainingDetail() {
 
   const { data: training, students, averageProgress, progressTrackingAvailable } = overview;
   const mainColor = training.coverColor || "var(--primary)";
+  const isLead = training.instructors.some(
+    (instructor) => instructor.isMe && instructor.role === "lead",
+  );
 
   return (
     <div className="space-y-8">
@@ -103,6 +106,8 @@ function TrainingDetail() {
         trainingId={trainingId}
         students={students}
         mainColor={mainColor}
+        canViewContactDetails={isLead}
+        canViewFinancialData={isLead}
         filters={filters}
         onFiltersChange={(next) => {
           void navigate({
