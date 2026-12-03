@@ -106,7 +106,7 @@ function StudentDetailPage() {
   ]);
 
   const studentName = detail
-    ? `${detail.data.firstName} ${detail.data.lastName}`.trim() || detail.data.email
+    ? `${detail.data.firstName} ${detail.data.lastName}`.trim() || "Apprenant"
     : undefined;
   useDynamicPageMetadata(
     studentName ? `${SITE.tool} - ${studentName} | ${SITE.name}` : undefined,

@@ -9,6 +9,7 @@ export interface APIInstructorModule {
   sortOrder: number;
   isEnabled: boolean;
   status: ContentStatus;
+  createdByInstructorId: string | null;
   lessonsCount: number;
   createdAt: string;
 }
@@ -44,14 +45,19 @@ export interface APIInstructorLesson {
   chapters: string[] | null;
   brief: string | null;
   quizId: string | null;
+  quizCreatedByInstructorId?: string | null;
   isMandatory: boolean;
   status: ContentStatus;
+  createdByInstructorId: string | null;
   createdAt: string;
 }
 
 export interface APIInstructorLessonListEntry {
   training: APIInstructorModuleListTrainingContext;
-  module: Pick<APIInstructorModule, "id" | "trainingId" | "title" | "sortOrder" | "isEnabled" | "status">;
+  module: Pick<
+    APIInstructorModule,
+    "id" | "trainingId" | "title" | "sortOrder" | "isEnabled" | "status"
+  >;
   lesson: APIInstructorLesson;
 }
 
@@ -144,6 +150,7 @@ export interface APIQuiz {
   questions?: APIQuizQuestion[];
   createdByAdmin?: string | null;
   createdByInstructor?: string | null;
+  createdByInstructorId?: string | null;
   createdAt: string;
 }
 

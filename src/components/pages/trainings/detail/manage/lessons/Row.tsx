@@ -1,12 +1,15 @@
 import { BookOpen, ChevronDown, ChevronRight, Clock } from "lucide-react";
 import { ContentStatusBadge } from "@/components/shared";
 import { Badge } from "@/components/ui/badge";
+import { TrainingAction } from "@/components/access/TrainingAction";
 import { lessonKindLabels, type APIInstructorLesson } from "@/data/content";
 import { LessonActions } from "./Actions";
 import { LessonDetails, hasLessonDetails } from "./Details";
 import { LESSON_KIND_ICONS } from "./Config";
 
 interface LessonRowProps {
+  trainingId: string;
+  instructorId?: string;
   lesson: APIInstructorLesson;
   isOpen: boolean;
   onToggle: () => void;
@@ -16,16 +19,27 @@ interface LessonRowProps {
   onManageQuiz?: () => void;
 }
 
-export function LessonRow({ lesson: l, isOpen, onToggle, onEdit, onSubmit, onDelete, onManageQuiz }: LessonRowProps) {
+export function LessonRow({
+  trainingId,
+  instructorId,
+  lesson: l,
+  isOpen,
+  onToggle,
+  onEdit,
+  onSubmit,
+  onDelete,
+  onManageQuiz,
+}: LessonRowProps) {
   const hasDetails = hasLessonDetails(l);
   const KindIcon = LESSON_KIND_ICONS[l.kind] || BookOpen;
 
   return (
     <div
-      className={`group cursor-pointer rounded-xl border transition-all duration-200 ${isOpen
-        ? "border-primary/30 bg-muted/20 shadow-sm"
-        : "border-border/60 bg-card hover:border-primary/40 hover:bg-muted/10"
-        }`}
+      className={`group cursor-pointer rounded-xl border transition-all duration-200 ${
+        isOpen
+          ? "border-primary/30 bg-muted/20 shadow-sm"
+          : "border-border/60 bg-card hover:border-primary/40 hover:bg-muted/10"
+      }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-3">
         <button
@@ -55,7 +69,9 @@ export function LessonRow({ lesson: l, isOpen, onToggle, onEdit, onSubmit, onDel
           {/* Titre & Badges */}
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <span className="truncate text-sm font-semibold tracking-tight text-foreground">{l.title}</span>
+              <span className="truncate text-sm font-semibold tracking-tight text-foreground">
+                {l.title}
+              </span>
               {l.isMandatory ? (
                 <Badge
                   variant="outline"
@@ -77,13 +93,31 @@ export function LessonRow({ lesson: l, isOpen, onToggle, onEdit, onSubmit, onDel
           <ContentStatusBadge status={l.status} className="shrink-0" />
         </button>
 
-        <LessonActions
-          hasQuiz={!!l.quizId}
-          onManageQuiz={onManageQuiz}
-          onEdit={onEdit}
-          onSubmit={onSubmit}
-          onDelete={onDelete}
-        />
+        <div className="flex items-center gap-2">
+          {onManageQuiz ? (
+            <TrainingAction
+              trainingId={trainingId}
+              capability={l.quizId ? "content.manage" : "content.create"}
+              instructorId={instructorId}
+              creatorInstructorId={l.quizCreatedByInstructorId}
+            >
+              <LessonActions hasQuiz={!!l.quizId} canManage={false} onManageQuiz={onManageQuiz} />
+            </TrainingAction>
+          ) : null}
+          <TrainingAction
+            trainingId={trainingId}
+            capability="content.manage"
+            instructorId={instructorId}
+            creatorInstructorId={l.createdByInstructorId}
+          >
+            <LessonActions
+              hasQuiz={false}
+              onEdit={onEdit}
+              onSubmit={onSubmit}
+              onDelete={onDelete}
+            />
+          </TrainingAction>
+        </div>
       </div>
 
       {isOpen && hasDetails ? <LessonDetails lesson={l} /> : null}

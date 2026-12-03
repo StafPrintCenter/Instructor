@@ -16,14 +16,18 @@ export function StudentProfileCard({ student }: { student: APIInstructorStudentP
 
         <div className="min-w-0 flex-1 space-y-3">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-muted-foreground">
+            {student.email ? (
+              <span className="inline-flex items-center gap-1.5">
+                <Mail className="size-3.5 text-primary" /> {student.email}
+              </span>
+            ) : null}
             <span className="inline-flex items-center gap-1.5">
-              <Mail className="size-3.5 text-primary" /> {student.email}
+              <Phone className="size-3.5 text-primary" />{" "}
+              {student.phone || "Téléphone non renseigné"}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Phone className="size-3.5 text-primary" /> {student.phone || "Téléphone non renseigné"}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Briefcase className="size-3.5 text-primary" /> {student.occupation || "Profession non renseignée"}
+              <Briefcase className="size-3.5 text-primary" />{" "}
+              {student.occupation || "Profession non renseignée"}
             </span>
           </div>
           {student.bio ? (

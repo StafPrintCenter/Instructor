@@ -13,14 +13,14 @@ export function StudentIdentity({ student: s }: { student: APIInstructorStudentL
       />
 
       <div className="min-w-0 space-y-0.5">
-        <p className="truncate text-sm font-medium leading-none">
-          {s.name}
-        </p>
+        <p className="truncate text-sm font-medium leading-none">{s.name}</p>
 
-        <p className="flex items-center gap-1 text-xs text-muted-foreground">
-          <Mail className="size-3" />
-          {s.email}
-        </p>
+        {s.email ? (
+          <p className="flex items-center gap-1 text-xs text-muted-foreground">
+            <Mail className="size-3" />
+            {s.email}
+          </p>
+        ) : null}
 
         {s.phone ? (
           <p className="flex items-center gap-1 text-xs text-muted-foreground">

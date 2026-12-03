@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { ContentStatusBadge } from "@/components/shared";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { TrainingAction } from "@/components/access/TrainingAction";
 import type { APIInstructorLesson, APIInstructorModule } from "@/data/content";
 import { formatDate } from "@/lib/date-time";
 import { DeleteModuleConfirm, SubmitModuleConfirm } from "./ConfirmDialogs";
@@ -11,6 +12,7 @@ import { ModuleLessons } from "./Lessons";
 
 interface ModuleCardProps {
   trainingId: string;
+  instructorId?: string;
   module: APIInstructorModule;
   /** Position dans la liste (affichée à partir de 1) */
   index: number;
@@ -18,7 +20,14 @@ interface ModuleCardProps {
   isLessonsLoading: boolean;
 }
 
-export function ModuleCard({ trainingId, module: m, index, lessons, isLessonsLoading }: ModuleCardProps) {
+export function ModuleCard({
+  trainingId,
+  instructorId,
+  module: m,
+  index,
+  lessons,
+  isLessonsLoading,
+}: ModuleCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [submitOpen, setSubmitOpen] = useState(false);
@@ -41,32 +50,69 @@ export function ModuleCard({ trainingId, module: m, index, lessons, isLessonsLoa
             )}
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <CardTitle className="font-display text-lg">{index + 1}. {m.title}</CardTitle>
+                <CardTitle className="font-display text-lg">
+                  {index + 1}. {m.title}
+                </CardTitle>
                 <ContentStatusBadge status={m.status} />
               </div>
               <p className="text-xs text-muted-foreground">
-                {m.lessonsCount} leçon{m.lessonsCount > 1 ? "s" : ""} · ordre {m.sortOrder} · créé le {formatDate(m.createdAt)}
+                {m.lessonsCount} leçon{m.lessonsCount > 1 ? "s" : ""} · ordre {m.sortOrder} · créé
+                le {formatDate(m.createdAt)}
               </p>
             </div>
           </button>
 
-          <ModuleActions
-            onEdit={() => setEditOpen(true)}
-            onSubmit={() => setSubmitOpen(true)}
-            onDelete={() => setDeleteOpen(true)}
-          />
+          <TrainingAction
+            trainingId={trainingId}
+            capability="content.manage"
+            instructorId={instructorId}
+            creatorInstructorId={m.createdByInstructorId}
+          >
+            <ModuleActions
+              onEdit={() => setEditOpen(true)}
+              onSubmit={() => setSubmitOpen(true)}
+              onDelete={() => setDeleteOpen(true)}
+            />
+          </TrainingAction>
         </CardHeader>
 
         {isExpanded ? (
           <CardContent className="space-y-2.5 pt-0">
-            <ModuleLessons moduleId={m.id} lessons={lessons} isLoading={isLessonsLoading} />
+            <ModuleLessons
+              trainingId={trainingId}
+              instructorId={instructorId}
+              moduleId={m.id}
+              lessons={lessons}
+              isLoading={isLessonsLoading}
+            />
           </CardContent>
         ) : null}
       </Card>
 
-      <EditModuleDialog trainingId={trainingId} module={editOpen ? m : null} onClose={() => setEditOpen(false)} />
-      <SubmitModuleConfirm trainingId={trainingId} module={m} open={submitOpen} onOpenChange={setSubmitOpen} />
-      <DeleteModuleConfirm trainingId={trainingId} module={m} open={deleteOpen} onOpenChange={setDeleteOpen} />
+      <TrainingAction
+        trainingId={trainingId}
+        capability="content.manage"
+        instructorId={instructorId}
+        creatorInstructorId={m.createdByInstructorId}
+      >
+        <EditModuleDialog
+          trainingId={trainingId}
+          module={editOpen ? m : null}
+          onClose={() => setEditOpen(false)}
+        />
+        <SubmitModuleConfirm
+          trainingId={trainingId}
+          module={m}
+          open={submitOpen}
+          onOpenChange={setSubmitOpen}
+        />
+        <DeleteModuleConfirm
+          trainingId={trainingId}
+          module={m}
+          open={deleteOpen}
+          onOpenChange={setDeleteOpen}
+        />
+      </TrainingAction>
     </>
   );
 }

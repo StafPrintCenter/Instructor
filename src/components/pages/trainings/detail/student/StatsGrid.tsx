@@ -13,8 +13,12 @@ interface StudentStatsGridProps {
 }
 
 export function StudentStatsGrid({ student, attendanceRatio }: StudentStatsGridProps) {
+  const canViewFinancialData = !!student.paymentStatus || typeof student.amountPaid === "number";
+
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div
+      className={`grid gap-4 sm:grid-cols-2 ${canViewFinancialData ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}
+    >
       <Card className="border-border/70">
         <CardContent className="space-y-2 p-5">
           <p className="text-xs uppercase tracking-wider text-muted-foreground">Progression</p>
@@ -37,26 +41,42 @@ export function StudentStatsGrid({ student, attendanceRatio }: StudentStatsGridP
         </CardContent>
       </Card>
 
-      <Card className="border-border/70">
-        <CardContent className="space-y-2 p-5">
-          <p className="text-xs uppercase tracking-wider text-muted-foreground">Paiement</p>
-          <Badge variant="outline" className={cn("border font-medium", getPaymentStatusBadgeClass(student.paymentStatus))}>
-            {getPaymentStatusLabel(student.paymentStatus)}
-          </Badge>
-          <p className="text-sm font-medium">
-            {student.amountPaid === null
-              ? "Montant non renseigné"
-              : `${student.amountPaid.toLocaleString("fr-FR")} FCFA versés`}
-          </p>
-        </CardContent>
-      </Card>
+      {canViewFinancialData ? (
+        <Card className="border-border/70">
+          <CardContent className="space-y-2 p-5">
+            <p className="text-xs uppercase tracking-wider text-muted-foreground">Paiement</p>
+            {student.paymentStatus ? (
+              <Badge
+                variant="outline"
+                className={cn(
+                  "border font-medium",
+                  getPaymentStatusBadgeClass(student.paymentStatus),
+                )}
+              >
+                {getPaymentStatusLabel(student.paymentStatus)}
+              </Badge>
+            ) : null}
+            {typeof student.amountPaid === "number" ? (
+              <p className="text-sm font-medium">
+                {student.amountPaid.toLocaleString("fr-FR")} FCFA versés
+              </p>
+            ) : null}
+          </CardContent>
+        </Card>
+      ) : null}
 
       <Card className="border-border/70">
         <CardContent className="space-y-1 p-5">
           <p className="text-xs uppercase tracking-wider text-muted-foreground">Inscription</p>
           <p className="text-sm font-medium">{getEnrollmentStatusLabel(student.status)}</p>
-          <p className="text-xs text-muted-foreground">Inscrit le {formatDate(student.enrolledAt)}</p>
-          {student.completedAt ? <p className="text-xs text-muted-foreground">Terminée le {formatDate(student.completedAt)}</p> : null}
+          <p className="text-xs text-muted-foreground">
+            Inscrit le {formatDate(student.enrolledAt)}
+          </p>
+          {student.completedAt ? (
+            <p className="text-xs text-muted-foreground">
+              Terminée le {formatDate(student.completedAt)}
+            </p>
+          ) : null}
         </CardContent>
       </Card>
     </div>

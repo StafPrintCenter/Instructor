@@ -15,10 +15,10 @@ export interface APIInstructorTrainingStudentDetail {
   studentId: string;
   firstName: string;
   lastName: string;
-  email: string;
+  email: string | null;
   status: EnrollmentStatus;
   progress: number;
-  paymentStatus: string;
+  paymentStatus: string | null;
   amountPaid: number | null;
   enrolledAt: string;
   completedAt: string | null;

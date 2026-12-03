@@ -3,20 +3,26 @@ import { CalendarCheck, ClipboardList } from "lucide-react";
 import { PageHeader } from "@/components/site";
 import { Button } from "@/components/ui/button";
 import { BackToTrainingButton } from "./BackToTrainingButton";
+import { TrainingAction } from "@/components/access/TrainingAction";
 
 interface StudentFollowUpHeaderProps {
   trainingId: string;
   name: string;
-  email: string;
+  email: string | null;
   onMarkAttendance: () => void;
 }
 
-export function StudentFollowUpHeader({ trainingId, name, email, onMarkAttendance }: StudentFollowUpHeaderProps) {
+export function StudentFollowUpHeader({
+  trainingId,
+  name,
+  email,
+  onMarkAttendance,
+}: StudentFollowUpHeaderProps) {
   return (
     <PageHeader
       eyebrow="Suivi apprenant"
       title={name}
-      description={email}
+      description={email ?? undefined}
       actions={
         <>
           <BackToTrainingButton trainingId={trainingId} />
@@ -25,9 +31,11 @@ export function StudentFollowUpHeader({ trainingId, name, email, onMarkAttendanc
               <ClipboardList className="size-4" /> Toutes les soumissions
             </Link>
           </Button>
-          <Button variant="accent" size="sm" onClick={onMarkAttendance}>
-            <CalendarCheck className="size-4" /> Marquer l'assiduité
-          </Button>
+          <TrainingAction trainingId={trainingId} capability="students.markAttendance">
+            <Button variant="accent" size="sm" onClick={onMarkAttendance}>
+              <CalendarCheck className="size-4" /> Marquer l'assiduité
+            </Button>
+          </TrainingAction>
         </>
       }
     />

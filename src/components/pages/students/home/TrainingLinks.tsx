@@ -22,16 +22,24 @@ export function StudentTrainingLinks({ student: s }: { student: APIInstructorStu
           <div className="flex flex-wrap gap-1">
             <Badge
               variant="outline"
-              className={cn("border px-1.5 py-0 text-[10px] font-medium", getEnrollmentStatusBadgeClass(t.status))}
+              className={cn(
+                "border px-1.5 py-0 text-[10px] font-medium",
+                getEnrollmentStatusBadgeClass(t.status),
+              )}
             >
               {getEnrollmentStatusLabel(t.status)}
             </Badge>
-            <Badge
-              variant="outline"
-              className={cn("border px-1.5 py-0 text-[10px] font-medium", getPaymentStatusBadgeClass(t.paymentStatus))}
-            >
-              {getPaymentStatusLabel(t.paymentStatus)}
-            </Badge>
+            {t.paymentStatus ? (
+              <Badge
+                variant="outline"
+                className={cn(
+                  "border px-1.5 py-0 text-[10px] font-medium",
+                  getPaymentStatusBadgeClass(t.paymentStatus),
+                )}
+              >
+                {getPaymentStatusLabel(t.paymentStatus)}
+              </Badge>
+            ) : null}
           </div>
         </Link>
       ))}

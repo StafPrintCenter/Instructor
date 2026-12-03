@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { PaginationBar } from "@/components/site";
 import { FollowUpCard } from "./FollowUpCard";
 import { FollowUpFilters } from "./FollowUpFilters";
+import { useTrainingCapability } from "@/components/access/useTrainingCapability";
 
 function AttendanceEntry({ entry }: { entry: APIInstructorStudentAttendanceEntry }) {
   return (
@@ -37,6 +38,7 @@ function AttendanceEntry({ entry }: { entry: APIInstructorStudentAttendanceEntry
 }
 
 interface AttendanceSectionProps {
+  trainingId: string;
   attendance: APIInstructorStudentOverview["attendance"];
   filters: { query: string; status: AttendanceStatus | "all"; page: number };
   onFiltersChange: (
@@ -50,23 +52,35 @@ interface AttendanceSectionProps {
 }
 
 export function AttendanceSection({
+  trainingId,
   attendance,
   filters,
   onFiltersChange,
   onMark,
 }: AttendanceSectionProps) {
   const [queryInput, setQueryInput] = useState(filters.query);
+  const { allowed: canMarkAttendance, isError: accessError } = useTrainingCapability(
+    trainingId,
+    "students.markAttendance",
+  );
   useEffect(() => setQueryInput(filters.query), [filters.query]);
 
   return (
     <FollowUpCard
       title={`Assiduité (${attendance.meta.total})`}
       action={
-        <Button size="sm" variant="outline" onClick={onMark}>
-          <CalendarCheck className="size-4" /> Marquer
-        </Button>
+        canMarkAttendance ? (
+          <Button size="sm" variant="outline" onClick={onMark}>
+            <CalendarCheck className="size-4" /> Marquer
+          </Button>
+        ) : undefined
       }
     >
+      {accessError ? (
+        <p role="alert" className="text-sm text-destructive">
+          Impossible de vérifier vos droits d'accès.
+        </p>
+      ) : null}
       <FollowUpFilters<AttendanceStatus | "all">
         query={queryInput}
         status={filters.status}

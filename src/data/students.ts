@@ -14,7 +14,7 @@ export interface APIInstructorStudentListTraining {
   trainingTitle: string;
   status: EnrollmentStatus;
   progress: number;
-  paymentStatus: string;
+  paymentStatus: string | null;
 }
 
 /** Item de GET /instructor/trainings/students/list (pas de champ `id`, la clé est `studentId`) */
@@ -23,7 +23,7 @@ export interface APIInstructorStudentListItem {
   firstName: string;
   lastName: string;
   name: string;
-  email: string;
+  email: string | null;
   phone: string | null;
   photo: string | null;
   trainingsCount: number;
@@ -38,7 +38,7 @@ export interface APIInstructorStudentProfile {
   firstName: string;
   lastName: string;
   name: string;
-  email: string;
+  email: string | null;
   phone: string | null;
   photo: string | null;
   bio: string | null;
@@ -51,8 +51,8 @@ export interface APIInstructorStudentEnrollment {
   enrollmentId: string;
   status: EnrollmentStatus;
   progress: number;
-  paymentStatus: string;
-  amountPaid: number;
+  paymentStatus: string | null;
+  amountPaid: number | null;
   enrolledAt: string;
   completedAt: string | null;
 }

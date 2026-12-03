@@ -8,6 +8,7 @@ import { PaginationBar } from "@/components/site";
 import { SessionCard } from "@/components/pages/sessions/shared";
 import { SessionFormDialog } from "@/components/pages/sessions/form";
 import { useInstructorTrainingSessions } from "@/stores/useSessionsStore";
+import { TrainingAction } from "@/components/access/TrainingAction";
 
 interface TrainingSessionsSectionProps {
   trainingId: string;
@@ -29,12 +30,8 @@ export function TrainingSessionsSection({ trainingId, mainColor }: TrainingSessi
       <Card className="border-border/70">
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
           <CardTitle className="flex items-center gap-2 font-display text-xl">
-            <CalendarDays
-              className="size-5"
-              style={{ color: mainColor }}
-            />
-            Sessions
-            ({meta?.total ?? items.length})
+            <CalendarDays className="size-5" style={{ color: mainColor }} />
+            Sessions ({meta?.total ?? items.length})
           </CardTitle>
 
           <div className="flex flex-wrap items-center gap-4">
@@ -47,17 +44,16 @@ export function TrainingSessionsSection({ trainingId, mainColor }: TrainingSessi
                   setPage(1);
                 }}
               />
-              <Label
-                htmlFor="sessions-upcoming"
-                className="cursor-pointer text-xs font-normal"
-              >
+              <Label htmlFor="sessions-upcoming" className="cursor-pointer text-xs font-normal">
                 À venir uniquement
               </Label>
             </div>
-            <Button size="sm" variant="accent" onClick={() => setCreateOpen(true)}>
-              <Plus className="size-4" />
-              Nouvelle session
-            </Button>
+            <TrainingAction trainingId={trainingId} capability="sessions.manage">
+              <Button size="sm" variant="accent" onClick={() => setCreateOpen(true)}>
+                <Plus className="size-4" />
+                Nouvelle session
+              </Button>
+            </TrainingAction>
           </div>
         </CardHeader>
 
@@ -80,21 +76,15 @@ export function TrainingSessionsSection({ trainingId, mainColor }: TrainingSessi
               <CalendarDays className="size-12 text-muted-foreground/40" />
 
               <p className="mt-3 text-sm font-medium text-muted-foreground">
-                {
-                  upcomingOnly
-                    ? "Aucune session à venir pour cette formation."
-                    : "Aucune session planifiée pour cette formation."
-                }
+                {upcomingOnly
+                  ? "Aucune session à venir pour cette formation."
+                  : "Aucune session planifiée pour cette formation."}
               </p>
             </div>
           ) : (
             <>
               {items.map((s) => (
-                <SessionCard
-                  key={s.id}
-                  session={s}
-                  variant="training"
-                />
+                <SessionCard key={s.id} session={s} variant="training" />
               ))}
 
               {meta ? (
@@ -110,11 +100,13 @@ export function TrainingSessionsSection({ trainingId, mainColor }: TrainingSessi
         </CardContent>
       </Card>
 
-      <SessionFormDialog
-        open={createOpen}
-        onClose={() => setCreateOpen(false)}
-        trainingId={trainingId}
-      />
+      <TrainingAction trainingId={trainingId} capability="sessions.manage">
+        <SessionFormDialog
+          open={createOpen}
+          onClose={() => setCreateOpen(false)}
+          trainingId={trainingId}
+        />
+      </TrainingAction>
     </section>
   );
 }

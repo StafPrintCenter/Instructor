@@ -1,14 +1,31 @@
 import { useState } from "react";
+import { TrainingAction } from "@/components/access/TrainingAction";
 import type { APIInstructorLesson } from "@/data/content";
-import { CreateLessonDialog, DeleteLessonConfirm, EditLessonDialog, LessonRow, QUIZ_ALLOWED_KINDS, QuizManagerDialog, SubmitLessonConfirm } from "@/components/pages/trainings/detail/manage";
+import {
+  CreateLessonDialog,
+  DeleteLessonConfirm,
+  EditLessonDialog,
+  LessonRow,
+  QUIZ_ALLOWED_KINDS,
+  QuizManagerDialog,
+  SubmitLessonConfirm,
+} from "@/components/pages/trainings/detail/manage";
 
 interface ModuleLessonsProps {
+  trainingId: string;
+  instructorId?: string;
   moduleId: string;
   lessons: APIInstructorLesson[];
   isLoading: boolean;
 }
 
-export function ModuleLessons({ moduleId, lessons, isLoading }: ModuleLessonsProps) {
+export function ModuleLessons({
+  trainingId,
+  instructorId,
+  moduleId,
+  lessons,
+  isLoading,
+}: ModuleLessonsProps) {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [editing, setEditing] = useState<APIInstructorLesson | null>(null);
   const [toDelete, setToDelete] = useState<APIInstructorLesson | null>(null);
@@ -18,7 +35,11 @@ export function ModuleLessons({ moduleId, lessons, isLoading }: ModuleLessonsPro
   const toggle = (id: string) => {
     setExpanded((prev) => {
       const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
       return next;
     });
   };
@@ -35,13 +56,17 @@ export function ModuleLessons({ moduleId, lessons, isLoading }: ModuleLessonsPro
           {lessons.map((l) => (
             <LessonRow
               key={l.id}
+              trainingId={trainingId}
+              instructorId={instructorId}
               lesson={l}
               isOpen={expanded.has(l.id)}
               onToggle={() => toggle(l.id)}
               onEdit={() => setEditing(l)}
               onSubmit={() => setToSubmit(l)}
               onDelete={() => setToDelete(l)}
-              onManageQuiz={QUIZ_ALLOWED_KINDS.includes(l.kind) ? () => setQuizTarget(l) : undefined}
+              onManageQuiz={
+                QUIZ_ALLOWED_KINDS.includes(l.kind) ? () => setQuizTarget(l) : undefined
+              }
             />
           ))}
         </div>
@@ -51,12 +76,47 @@ export function ModuleLessons({ moduleId, lessons, isLoading }: ModuleLessonsPro
         </div>
       )}
 
-      <CreateLessonDialog moduleId={moduleId} nextSortOrder={lessons.length} />
+      <TrainingAction trainingId={trainingId} capability="content.create">
+        <CreateLessonDialog moduleId={moduleId} nextSortOrder={lessons.length} />
+      </TrainingAction>
 
-      <EditLessonDialog moduleId={moduleId} lesson={editing} onClose={() => setEditing(null)} />
-      <QuizManagerDialog moduleId={moduleId} lesson={quizTarget} onClose={() => setQuizTarget(null)} />
-      <DeleteLessonConfirm moduleId={moduleId} lesson={toDelete} onClose={() => setToDelete(null)} />
-      <SubmitLessonConfirm moduleId={moduleId} lesson={toSubmit} onClose={() => setToSubmit(null)} />
+      <TrainingAction
+        trainingId={trainingId}
+        capability="content.manage"
+        instructorId={instructorId}
+        creatorInstructorId={editing?.createdByInstructorId}
+      >
+        <EditLessonDialog moduleId={moduleId} lesson={editing} onClose={() => setEditing(null)} />
+      </TrainingAction>
+      <QuizManagerDialog
+        moduleId={moduleId}
+        lesson={quizTarget}
+        onClose={() => setQuizTarget(null)}
+      />
+      <TrainingAction
+        trainingId={trainingId}
+        capability="content.manage"
+        instructorId={instructorId}
+        creatorInstructorId={toDelete?.createdByInstructorId}
+      >
+        <DeleteLessonConfirm
+          moduleId={moduleId}
+          lesson={toDelete}
+          onClose={() => setToDelete(null)}
+        />
+      </TrainingAction>
+      <TrainingAction
+        trainingId={trainingId}
+        capability="content.manage"
+        instructorId={instructorId}
+        creatorInstructorId={toSubmit?.createdByInstructorId}
+      >
+        <SubmitLessonConfirm
+          moduleId={moduleId}
+          lesson={toSubmit}
+          onClose={() => setToSubmit(null)}
+        />
+      </TrainingAction>
     </>
   );
 }

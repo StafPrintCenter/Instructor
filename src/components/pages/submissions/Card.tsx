@@ -11,6 +11,7 @@ interface SubmissionCardProps {
   submission: APIInstructorSubmission;
   onGrade: (submission: APIInstructorSubmission) => void;
   onPreview: (url: string, title: string) => void;
+  canGrade?: boolean;
   hideStudent?: boolean;
   renderStudent?: (submission: APIInstructorSubmission) => ReactNode;
 }
@@ -19,6 +20,7 @@ export function SubmissionCard({
   submission: s,
   onGrade,
   onPreview,
+  canGrade = true,
   hideStudent,
   renderStudent,
 }: SubmissionCardProps) {
@@ -85,14 +87,16 @@ export function SubmissionCard({
               <Paperclip className="size-4" /> Voir le fichier
             </Button>
           ) : null}
-          <Button
-            variant={s.status === "submitted" ? "accent" : "soft"}
-            size="sm"
-            onClick={() => onGrade(s)}
-          >
-            <ClipboardCheck className="size-4" />
-            {s.status === "submitted" ? "Noter" : "Modifier la décision"}
-          </Button>
+          {canGrade ? (
+            <Button
+              variant={s.status === "submitted" ? "accent" : "soft"}
+              size="sm"
+              onClick={() => onGrade(s)}
+            >
+              <ClipboardCheck className="size-4" />
+              {s.status === "submitted" ? "Noter" : "Modifier la décision"}
+            </Button>
+          ) : null}
         </div>
       </CardContent>
     </Card>

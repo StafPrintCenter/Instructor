@@ -7,8 +7,10 @@ import type { APIInstructorStudentQuizAttempt } from "@/data/training-students";
 import { FollowUpFilters } from "./FollowUpFilters";
 import { FollowUpCard } from "./FollowUpCard";
 import { QuizAttemptRow } from "./QuizAttemptRow";
+import { useTrainingCapability } from "@/components/access/useTrainingCapability";
 
 interface QuizAttemptsSectionProps {
+  trainingId: string;
   attempts: APIInstructorStudentQuizAttempt[];
   studentName: string;
   meta: InstructorPaginationMeta;
@@ -27,6 +29,7 @@ interface QuizAttemptsSectionProps {
 }
 
 export function QuizAttemptsSection({
+  trainingId,
   attempts,
   studentName,
   meta,
@@ -34,11 +37,20 @@ export function QuizAttemptsSection({
   onFiltersChange,
 }: QuizAttemptsSectionProps) {
   const [feedbackAttemptId, setFeedbackAttemptId] = useState<string | null>(null);
+  const { allowed: canProvideFeedback, isError: accessError } = useTrainingCapability(
+    trainingId,
+    "students.provideQuizFeedback",
+  );
   const [queryInput, setQueryInput] = useState(filters.query);
   useEffect(() => setQueryInput(filters.query), [filters.query]);
 
   return (
     <FollowUpCard title={`Tentatives de quiz (${meta.total})`}>
+      {accessError ? (
+        <p role="alert" className="text-sm text-destructive">
+          Impossible de vérifier vos droits d'accès.
+        </p>
+      ) : null}
       <FollowUpFilters<"in_progress" | "submitted" | "expired" | "graded" | "all">
         query={queryInput}
         status={filters.status}
@@ -79,6 +91,7 @@ export function QuizAttemptsSection({
                 <QuizAttemptRow
                   key={a.attemptId}
                   attempt={a}
+                  canGiveFeedback={canProvideFeedback}
                   onGiveFeedback={() => setFeedbackAttemptId(a.attemptId)}
                 />
               ))}

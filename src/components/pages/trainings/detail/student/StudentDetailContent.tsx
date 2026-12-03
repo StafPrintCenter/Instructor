@@ -68,6 +68,7 @@ export function StudentDetailContent({
 
       <StudentStatsGrid student={student} attendanceRatio={attendance.ratio} />
       <StudentSubmissionsSection
+        trainingId={trainingId}
         student={student}
         submissions={submissions}
         meta={detail.submissionsMeta}
@@ -79,6 +80,7 @@ export function StudentDetailContent({
         onFiltersChange={onFiltersChange}
       />
       <QuizAttemptsSection
+        trainingId={trainingId}
         attempts={quizAttempts}
         studentName={studentName}
         meta={detail.quizAttemptsMeta}
@@ -100,6 +102,7 @@ export function StudentDetailContent({
         onFiltersChange={onFiltersChange}
       />
       <AttendanceSection
+        trainingId={trainingId}
         attendance={attendance}
         filters={{
           query: filters.attendanceQuery,

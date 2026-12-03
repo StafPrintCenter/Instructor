@@ -157,6 +157,9 @@ function ContentPage() {
           <ModuleCard
             key={m.id}
             trainingId={trainingId}
+            instructorId={
+              overview.data.instructors.find((instructor) => instructor.isMe)?.instructorId
+            }
             module={m}
             index={index}
             lessons={lessonsByModule[m.id] ?? []}

@@ -7,10 +7,17 @@ import { cn } from "@/lib/utils";
 interface QuizAttemptFeedbackCellProps {
   feedback: APIInstructorStudentQuizAttempt["feedback"];
   onGiveFeedback: () => void;
+  canGiveFeedback?: boolean;
 }
 
-export function QuizAttemptFeedbackCell({ feedback, onGiveFeedback }: QuizAttemptFeedbackCellProps) {
+export function QuizAttemptFeedbackCell({
+  feedback,
+  onGiveFeedback,
+  canGiveFeedback = true,
+}: QuizAttemptFeedbackCellProps) {
   if (!feedback) {
+    if (!canGiveFeedback)
+      return <span className="text-xs text-muted-foreground">Aucun feedback</span>;
     return (
       <Button size="sm" variant="outline" onClick={onGiveFeedback}>
         <MessageSquare className="size-4" /> Feedback
@@ -27,7 +34,7 @@ export function QuizAttemptFeedbackCell({ feedback, onGiveFeedback }: QuizAttemp
           "border text-[10px] font-medium",
           feedback.validated
             ? "bg-success/15 text-success border-success/30"
-            : "bg-muted text-muted-foreground border-transparent"
+            : "bg-muted text-muted-foreground border-transparent",
         )}
       >
         {feedback.validated ? "Validée" : "Non validée"}

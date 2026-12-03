@@ -12,8 +12,10 @@ import {
   type APIInstructorTrainingStudentDetail,
 } from "@/data/training-students";
 import { FollowUpFilters } from "./FollowUpFilters";
+import { useTrainingCapability } from "@/components/access/useTrainingCapability";
 
 interface StudentSubmissionsSectionProps {
+  trainingId: string;
   student: APIInstructorTrainingStudentDetail;
   submissions: APIInstructorStudentSubmission[];
   meta: InstructorPaginationMeta;
@@ -28,6 +30,7 @@ interface StudentSubmissionsSectionProps {
 }
 
 export function StudentSubmissionsSection({
+  trainingId,
   student,
   submissions,
   meta,
@@ -37,11 +40,20 @@ export function StudentSubmissionsSection({
   const [toGrade, setToGrade] = useState<APIInstructorSubmission | null>(null);
   const [preview, setPreview] = useState<{ url: string; title: string } | null>(null);
   const [queryInput, setQueryInput] = useState(filters.query);
+  const { allowed: canGrade, isError: accessError } = useTrainingCapability(
+    trainingId,
+    "students.gradeSubmissions",
+  );
   useEffect(() => setQueryInput(filters.query), [filters.query]);
 
   return (
     <section className="space-y-3">
       <h2 className="font-display text-xl">Soumissions ({meta.total})</h2>
+      {accessError ? (
+        <p role="alert" className="text-sm text-destructive">
+          Impossible de vérifier vos droits d'accès.
+        </p>
+      ) : null}
 
       <FollowUpFilters<SubmissionStatus | "all">
         query={queryInput}
@@ -77,6 +89,7 @@ export function StudentSubmissionsSection({
               key={s.submissionId}
               submission={toInstructorSubmission(student, s)}
               hideStudent
+              canGrade={canGrade}
               onGrade={setToGrade}
               onPreview={(url, title) => setPreview({ url, title })}
             />

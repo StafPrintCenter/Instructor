@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { PageHeader } from "@/components/site";
 import { Button } from "@/components/ui/button";
 import type { APIInstructorTrainingDetail } from "@/data/trainings";
+import { TrainingAction } from "@/components/access/TrainingAction";
 import { CreateModuleDialog } from "../modules";
 
 interface ManageHeaderProps {
@@ -24,7 +25,9 @@ export function ManageHeader({ training, trainingId, modulesCount }: ManageHeade
               <ArrowLeft className="size-4" /> Résumé
             </Link>
           </Button>
-          <CreateModuleDialog trainingId={trainingId} modulesCount={modulesCount} />
+          <TrainingAction trainingId={trainingId} capability="content.create">
+            <CreateModuleDialog trainingId={trainingId} modulesCount={modulesCount} />
+          </TrainingAction>
         </div>
       }
     />
