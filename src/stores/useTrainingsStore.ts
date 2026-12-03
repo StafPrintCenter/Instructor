@@ -4,6 +4,7 @@ import { parseApiError } from "@/lib/api/error";
 import { createResourceStore } from "./createResourceStore";
 import type {
   APIInstructorTrainingAssignment,
+  APIInstructorTrainingAccess,
   APIInstructorTrainingOverview,
   InstructorTrainingStudentsQuery,
 } from "@/data/trainings";
@@ -63,6 +64,31 @@ export function useInstructorTrainingOverview(
     overview: query.data ?? null,
     isLoading: query.isLoading,
     isError: query.isError,
+    refetch: query.refetch,
+  };
+}
+
+async function fetchInstructorTrainingAccess(
+  id: string,
+): Promise<APIInstructorTrainingAccess | null> {
+  const response = await instructorFetch(`/api/instructor/trainings/${id}/access`);
+  if (response.status === 404) return null;
+  if (!response.ok)
+    throw await parseApiError(response, "Erreur lors de la récupération de vos accès");
+  return response.json();
+}
+
+export function useInstructorTrainingAccess(id: string | undefined) {
+  const query = useQuery({
+    queryKey: [resourceKey, "access", id],
+    queryFn: () => fetchInstructorTrainingAccess(id as string),
+    enabled: !!id,
+  });
+  return {
+    access: query.data ?? null,
+    isLoading: query.isLoading,
+    isError: query.isError,
+    error: query.error,
     refetch: query.refetch,
   };
 }
