@@ -43,7 +43,11 @@ export function StudentStatsGrid({ student, attendanceRatio }: StudentStatsGridP
           <Badge variant="outline" className={cn("border font-medium", getPaymentStatusBadgeClass(student.paymentStatus))}>
             {getPaymentStatusLabel(student.paymentStatus)}
           </Badge>
-          <p className="text-sm font-medium">{student.amountPaid.toLocaleString("fr-FR")} FCFA versés</p>
+          <p className="text-sm font-medium">
+            {student.amountPaid === null
+              ? "Montant non renseigné"
+              : `${student.amountPaid.toLocaleString("fr-FR")} FCFA versés`}
+          </p>
         </CardContent>
       </Card>
 

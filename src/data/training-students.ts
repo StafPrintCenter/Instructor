@@ -19,7 +19,7 @@ export interface APIInstructorTrainingStudentDetail {
   status: EnrollmentStatus;
   progress: number;
   paymentStatus: string;
-  amountPaid: number;
+  amountPaid: number | null;
   enrolledAt: string;
   completedAt: string | null;
 }
