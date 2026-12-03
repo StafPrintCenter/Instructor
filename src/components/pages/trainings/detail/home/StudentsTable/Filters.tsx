@@ -13,10 +13,17 @@ import type { TrainingStudentsTableFilters } from "./types";
 
 interface StudentsFiltersProps {
   filters: TrainingStudentsTableFilters;
+  canViewContactDetails: boolean;
+  canViewFinancialData: boolean;
   onFiltersChange: (filters: Partial<TrainingStudentsTableFilters>) => void;
 }
 
-export function StudentsFilters({ filters, onFiltersChange }: StudentsFiltersProps) {
+export function StudentsFilters({
+  filters,
+  canViewContactDetails,
+  canViewFinancialData,
+  onFiltersChange,
+}: StudentsFiltersProps) {
   const [search, setSearch] = useState(filters.query);
   useEffect(() => setSearch(filters.query), [filters.query]);
 
@@ -31,7 +38,11 @@ export function StudentsFilters({ filters, onFiltersChange }: StudentsFiltersPro
         value={search}
         onChange={setSearch}
         onSearch={() => onFiltersChange({ query: search.trim(), page: 1 })}
-        placeholder="Rechercher par prénom, nom ou email"
+        placeholder={
+          canViewContactDetails
+            ? "Rechercher par prénom, nom ou email"
+            : "Rechercher par prénom ou nom"
+        }
         className="sm:flex-1"
       />
       <div className="flex gap-2">
@@ -72,27 +83,29 @@ export function StudentsFilters({ filters, onFiltersChange }: StudentsFiltersPro
             </SelectContent>
           </Select>
         </div>
-        <div className="w-full sm:w-40">
-          <Label htmlFor="training-students-payment" className="sr-only">
-            Filtrer par paiement
-          </Label>
-          <Select
-            value={filters.paymentStatus}
-            onValueChange={(paymentStatus: PaymentStatus | "all") =>
-              onFiltersChange({ paymentStatus, page: 1 })
-            }
-          >
-            <SelectTrigger id="training-students-payment">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Tous les paiements</SelectItem>
-              <SelectItem value="paid">Payé</SelectItem>
-              <SelectItem value="partial">Acompte</SelectItem>
-              <SelectItem value="unpaid">Non payé</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+        {canViewFinancialData ? (
+          <div className="w-full sm:w-40">
+            <Label htmlFor="training-students-payment" className="sr-only">
+              Filtrer par paiement
+            </Label>
+            <Select
+              value={filters.paymentStatus}
+              onValueChange={(paymentStatus: PaymentStatus | "all") =>
+                onFiltersChange({ paymentStatus, page: 1 })
+              }
+            >
+              <SelectTrigger id="training-students-payment">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tous les paiements</SelectItem>
+                <SelectItem value="paid">Payé</SelectItem>
+                <SelectItem value="partial">Acompte</SelectItem>
+                <SelectItem value="unpaid">Non payé</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        ) : null}
       </div>
     </div>
   );
