@@ -8,7 +8,7 @@ import { PaginationBar } from "@/components/site";
 import { SessionCard } from "@/components/pages/sessions/shared";
 import { SessionFormDialog } from "@/components/pages/sessions/form";
 import { useInstructorTrainingSessions } from "@/stores/useSessionsStore";
-import { TrainingAction } from "@/components/access/TrainingAction";
+import { TrainingAction } from "@/components/pages/trainings/access";
 
 interface TrainingSessionsSectionProps {
   trainingId: string;

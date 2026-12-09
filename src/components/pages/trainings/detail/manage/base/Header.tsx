@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { PageHeader } from "@/components/site";
 import { Button } from "@/components/ui/button";
 import type { APIInstructorTrainingDetail } from "@/data/trainings";
-import { TrainingAction } from "@/components/access/TrainingAction";
+import { TrainingAction } from "@/components/pages/trainings/access";
 import { CreateModuleDialog } from "../modules";
 
 interface ManageHeaderProps {

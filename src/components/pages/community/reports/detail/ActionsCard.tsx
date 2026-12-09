@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { EyeOff, Send, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { TrainingAction } from "@/components/access/TrainingAction";
+import { TrainingAction } from "@/components/pages/trainings/access";
 import { Card, CardContent } from "@/components/ui/card";
 import type {
   APICommunityReportDetail,

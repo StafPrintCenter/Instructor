@@ -1,7 +1,7 @@
 import { BookOpen, ChevronDown, ChevronRight, Clock } from "lucide-react";
 import { ContentStatusBadge } from "@/components/shared";
 import { Badge } from "@/components/ui/badge";
-import { TrainingAction } from "@/components/access/TrainingAction";
+import { TrainingAction } from "@/components/pages/trainings/access";
 import { lessonKindLabels, type APIInstructorLesson } from "@/data/content";
 import { LessonActions } from "./Actions";
 import { LessonDetails, hasLessonDetails } from "./Details";
@@ -35,11 +35,10 @@ export function LessonRow({
 
   return (
     <div
-      className={`group cursor-pointer rounded-xl border transition-all duration-200 ${
-        isOpen
+      className={`group cursor-pointer rounded-xl border transition-all duration-200 ${isOpen
           ? "border-primary/30 bg-muted/20 shadow-sm"
           : "border-border/60 bg-card hover:border-primary/40 hover:bg-muted/10"
-      }`}
+        }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-3">
         <button

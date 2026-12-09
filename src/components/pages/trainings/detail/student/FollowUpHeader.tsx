@@ -3,7 +3,7 @@ import { CalendarCheck, ClipboardList } from "lucide-react";
 import { PageHeader } from "@/components/site";
 import { Button } from "@/components/ui/button";
 import { BackToTrainingButton } from "./BackToTrainingButton";
-import { TrainingAction } from "@/components/access/TrainingAction";
+import { TrainingAction } from "@/components/pages/trainings/access";
 
 interface StudentFollowUpHeaderProps {
   trainingId: string;

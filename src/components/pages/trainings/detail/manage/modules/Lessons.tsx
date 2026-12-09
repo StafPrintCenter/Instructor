@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { TrainingAction } from "@/components/access/TrainingAction";
+import { TrainingAction } from "@/components/pages/trainings/access";
 import type { APIInstructorLesson } from "@/data/content";
 import {
   CreateLessonDialog,

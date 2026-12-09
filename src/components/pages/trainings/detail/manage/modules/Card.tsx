@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { ContentStatusBadge } from "@/components/shared";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { TrainingAction } from "@/components/access/TrainingAction";
+import { TrainingAction } from "@/components/pages/trainings/access";
 import type { APIInstructorLesson, APIInstructorModule } from "@/data/content";
 import { formatDate } from "@/lib/date-time";
 import { DeleteModuleConfirm, SubmitModuleConfirm } from "./ConfirmDialogs";

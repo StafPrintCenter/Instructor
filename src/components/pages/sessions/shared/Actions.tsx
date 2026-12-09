@@ -2,7 +2,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { LifeBuoy, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { TrainingAction } from "@/components/access/TrainingAction";
+import { TrainingAction } from "@/components/pages/trainings/access";
 import { ConfirmDelete } from "@/components/site";
 import { SessionFormDialog } from "@/components/pages/sessions/form";
 import { SessionReviewRequestDialog } from "@/components/pages/sessions/shared";
