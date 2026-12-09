@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useTrainingCapability, type TrainingCapability } from "./useTrainingCapability";
+import { useTrainingCapability, type TrainingCapability } from "./";
 
 interface TrainingActionProps {
   trainingId: string;

@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 import { PaginationBar } from "@/components/site";
 import { FollowUpCard } from "./FollowUpCard";
 import { FollowUpFilters } from "./FollowUpFilters";
-import { useTrainingCapability } from "@/components/access/useTrainingCapability";
+import { useTrainingCapability } from "@/components/pages/trainings/access";;
 
 function AttendanceEntry({ entry }: { entry: APIInstructorStudentAttendanceEntry }) {
   return (

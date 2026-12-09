@@ -12,7 +12,7 @@ import {
   type APIInstructorTrainingStudentDetail,
 } from "@/data/training-students";
 import { FollowUpFilters } from "./FollowUpFilters";
-import { useTrainingCapability } from "@/components/access/useTrainingCapability";
+import { useTrainingCapability } from "@/components/pages/trainings/access";;
 
 interface StudentSubmissionsSectionProps {
   trainingId: string;

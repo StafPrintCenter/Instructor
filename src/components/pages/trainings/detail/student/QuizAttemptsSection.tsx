@@ -7,7 +7,7 @@ import type { APIInstructorStudentQuizAttempt } from "@/data/training-students";
 import { FollowUpFilters } from "./FollowUpFilters";
 import { FollowUpCard } from "./FollowUpCard";
 import { QuizAttemptRow } from "./QuizAttemptRow";
-import { useTrainingCapability } from "@/components/access/useTrainingCapability";
+import { useTrainingCapability } from "@/components/pages/trainings/access";;
 
 interface QuizAttemptsSectionProps {
   trainingId: string;
