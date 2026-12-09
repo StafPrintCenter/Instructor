@@ -1,2 +1,2 @@
-export { useTrainingCapability, type TrainingCapability } from "./useTrainingCapability";
+export { useTrainingCapability, type TrainingCapability } from "./useCapability";
 export { TrainingAction } from "./Action";
